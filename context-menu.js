@@ -26,7 +26,7 @@
 
     function snapshotTarget(target, payload) {
         const component = window.shortcutsComponentInstance;
-        const fields = ['title', 'url', 'icon', 'category', 'layoutId'];
+        const fields = ['title', 'url', 'icon', 'category', 'layoutId', 'group'];
         const capture = (records, keys) => records.map(record => ({ record, values: keys.map(key => record[key]) }));
         const matches = (records, snapshot, keys) => records.length === snapshot.length && snapshot.every((saved, index) =>
             records[index] === saved.record && keys.every((key, field) => records[index][key] === saved.values[field]));

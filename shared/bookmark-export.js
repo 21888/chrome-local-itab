@@ -81,11 +81,21 @@
             if (!category || typeof category !== 'object') fail();
             return Object.freeze({id: checked(category.id, LIMITS.id), name: checked(category.name, LIMITS.text)});
         });
-        const links = config.links.map(link => {
+        // A shortcut group exports every site inside it (in the group's
+        // category), not just the tile's first address. Plain shortcuts are
+        // unchanged.
+        const links = config.links.flatMap(link => {
             if (!link || typeof link !== 'object') fail();
-            return Object.freeze({title: checked(link.title, LIMITS.text), url: checked(link.url, LIMITS.url),
-                category: checked(link.category, LIMITS.id)});
+            const category = checked(link.category, LIMITS.id);
+            if (Array.isArray(link.group) && link.group.length) {
+                return link.group.map(member => {
+                    if (!member || typeof member !== 'object') fail();
+                    return Object.freeze({title: checked(member.title, LIMITS.text), url: checked(member.url, LIMITS.url), category});
+                });
+            }
+            return [Object.freeze({title: checked(link.title, LIMITS.text), url: checked(link.url, LIMITS.url), category})];
         });
+        if (links.length > LIMITS.links) fail();
         return Object.freeze({categories: Object.freeze(categories), links: Object.freeze(links)});
     }
     function prepare(config, scope = {kind: 'all'}) {

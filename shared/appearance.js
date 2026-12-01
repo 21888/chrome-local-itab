@@ -4,11 +4,39 @@
     const same = (a, b) => a?.template === b?.template && a?.colorMode === b?.colorMode && JSON.stringify(a?.customization) === JSON.stringify(b?.customization);
     const translate = (key, fallback) => (() => { const value = global.i18n?.t(key); return value && value !== key ? value : fallback; })();
 
-    function apply(value) {
+    // One look in two tones. The saved `template` and `colorMode` stay in
+    // storage exactly as they are (backups, sync and older versions keep
+    // reading them), but they no longer choose the presentation: every page
+    // uses the single current layout and follows the system light/dark setting.
+    const SYSTEM_DARK = '(prefers-color-scheme: dark)';
+    function systemColorMode() {
+        try { return global.matchMedia?.(SYSTEM_DARK)?.matches ? 'dark' : 'light'; } catch (_) { return 'light'; }
+    }
+    function paintSystemAppearance() {
         const root = global.document.documentElement;
-        root.dataset.dashboardTemplate = value.template;
-        root.dataset.colorMode = value.colorMode;
-        global.LocalItabCustomization?.apply(value.customization);
+        root.dataset.dashboardTemplate = 'clarity';
+        root.dataset.colorMode = systemColorMode();
+    }
+    let watchingSystem = false;
+    function watchSystemAppearance() {
+        if (watchingSystem) return;
+        let query = null;
+        try { query = global.matchMedia?.(SYSTEM_DARK); } catch (_) {}
+        if (!query) return;
+        watchingSystem = true;
+        if (query.addEventListener) query.addEventListener('change', paintSystemAppearance);
+        else query.addListener?.(paintSystemAppearance);
+    }
+
+    function apply(value) {
+        paintSystemAppearance();
+        watchSystemAppearance();
+        // The saved selection is still tracked (and round-tripped) by the
+        // controller; expose it for diagnostics without letting it style the page.
+        const root = global.document.documentElement;
+        if (value?.template !== undefined) root.dataset.savedTemplate = value.template;
+        if (value?.colorMode !== undefined) root.dataset.savedColorMode = value.colorMode;
+        global.LocalItabCustomization?.apply(value?.customization);
     }
 
     // Pages serialize local intents; StorageManager merges the owned axes under
@@ -338,5 +366,5 @@
         return controller;
     }
 
-    global.LocalItabAppearance = { apply, Controller, mount };
+    global.LocalItabAppearance = { apply, Controller, mount, systemColorMode };
 })(window);

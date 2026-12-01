@@ -2500,10 +2500,10 @@
     "message": "Could not save. Please try again."
   },
   "templateAppearance": {
-    "message": "Template & appearance"
+    "message": "Appearance"
   },
   "templateAppearanceDesc": {
-    "message": "Choose a visual template and light or dark colors for this workspace. Saves immediately; your sites and layout stay unchanged."
+    "message": "One look in light or dark, following your system setting. Customize the background and cards here."
   },
   "templateBrandDescription": {
     "message": "Your local start page"
@@ -8620,5 +8620,56 @@
   },
   "subscriptionUsageClaudeOpen": {
     "message": "Open Claude usage guide"
+  },
+  "shortcutGroupCount": {
+    "message": "$1 sites"
+  },
+  "shortcutGroupEdit": {
+    "message": "Edit group"
+  },
+  "shortcutGroupOpen": {
+    "message": "Open group"
+  },
+  "shortcutGroupMemberTitle": {
+    "message": "Name"
+  },
+  "shortcutGroupRemoveMember": {
+    "message": "Remove from group"
+  },
+  "shortcutGroupEditTitle": {
+    "message": "Edit group"
+  },
+  "shortcutGroupAddTitle": {
+    "message": "Add group"
+  },
+  "shortcutGroupNamePlaceholder": {
+    "message": "For example: Design tools"
+  },
+  "shortcutGroupIconPlaceholder": {
+    "message": "Optional emoji; leave empty to show the sites inside"
+  },
+  "shortcutGroupName": {
+    "message": "Group name"
+  },
+  "shortcutGroupMembers": {
+    "message": "Sites in this group"
+  },
+  "shortcutGroupAddMember": {
+    "message": "Add a site"
+  },
+  "shortcutGroupNameRequired": {
+    "message": "Give this group a name."
+  },
+  "shortcutGroupEmpty": {
+    "message": "Add at least one site to this group."
+  },
+  "shortcutTypeLabel": {
+    "message": "Shortcut type"
+  },
+  "shortcutTypeSite": {
+    "message": "Site"
+  },
+  "shortcutTypeGroup": {
+    "message": "Group"
   }
 }

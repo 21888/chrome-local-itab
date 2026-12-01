@@ -48,7 +48,7 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(self.output.read_bytes(), other.read_bytes())
         pack.verify(other, files)
         with zipfile.ZipFile(other) as archive:
-            self.assertEqual(138, len(archive.namelist()))
+            self.assertEqual(143, len(archive.namelist()))
             for runtime in ("vendor/bulma/clarity-components.css", "vendor/bulma/LICENSE", "vendor/bulma/PROVENANCE.json", "clarity-dashboard.css", "shared/clarity-dashboard.js"):
                 self.assertIn(runtime, archive.namelist())
                 self.assertEqual(files[runtime], archive.read(runtime))

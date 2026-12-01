@@ -110,7 +110,7 @@ test('rejected appearance write clears its patch and restores confirmed controls
     assert.deepEqual(Object.keys(p.controller.patch), []); assert(p.controller.saveError);
     assert.equal(p.controller.confirmed.colorMode, 'light');
     assert.equal(p.host.querySelector('[data-appearance-field="colorMode"]').value, 'light');
-    assert.equal(p.document.documentElement.dataset.colorMode, 'light');
+    assert.equal(p.document.documentElement.dataset.savedColorMode, 'light');
     assert.equal(p.host.dataset.saveState, 'error'); assert.deepEqual(p.f.raw, before);
     // saveError remains relevant to explicit reload/save workflows; it alone is
     // not an unsaved appearance patch requiring the native departure warning.
@@ -122,11 +122,11 @@ test('temporary template preview and its pagehide discard remain read-only and d
     const p = await page(); t.after(p.close); const before = copy(p.f.raw);
     assert.equal(await p.controller.previewTemplate('folio'), true);
     assert.equal(p.controller.pending, 0); assert.equal(p.controller.preview.template, 'folio');
-    assert.equal(p.document.documentElement.dataset.dashboardTemplate, 'folio');
+    assert.equal(p.document.documentElement.dataset.savedTemplate, 'folio');
     expectsWarning(p.departure('pure temporary template preview'), false);
     p.dispatch('pagehide', {});
     assert.equal(p.controller.closed, true); assert.equal(p.controller.preview, null);
-    assert.equal(p.document.documentElement.dataset.dashboardTemplate, 'studio');
+    assert.equal(p.document.documentElement.dataset.savedTemplate, 'studio');
     expectsWarning(p.departure('discarded temporary preview'), false);
     assert.deepEqual(p.f.raw, before); assert.equal(p.calls.sets, 0); noExternal(p);
 });

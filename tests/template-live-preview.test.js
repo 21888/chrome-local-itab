@@ -108,7 +108,7 @@ test('Close, collapse and Escape retire focused first admission without a late f
         assert.equal(h.details.open, false); assert.equal(h.document.activeElement === summary, true);
         h.draft.focus(); read.gate.resolve(); assert.equal(await pending, false); await h.settle();
         assert.equal(h.document.activeElement === h.draft, true); assert.equal(h.controller.preview, null);
-        assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'clarity'); assert.equal(h.writes.length, 0);
+        assert.equal(h.document.documentElement.dataset.savedTemplate, 'clarity'); assert.equal(h.writes.length, 0);
     }
 });
 
@@ -124,7 +124,7 @@ test('IME and already-handled Escape preserve the preview and a newer module dra
         h.event('keydown', event); await h.settle();
         assert.equal(h.details.open, true, JSON.stringify(fields));
         assert.equal(h.controller.preview === preview, true);
-        assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'folio');
+        assert.equal(h.document.documentElement.dataset.savedTemplate, 'folio');
         assert.equal(h.document.activeElement === h.draft, true);
         assert.equal(h.document.body.contains(h.draft), true);
         assert.equal(h.draft.value, 'A newer module draft / 正在输入');
@@ -226,7 +226,7 @@ for (const language of ['en', 'zh_CN']) test(`${language}: own exact storage eve
     h.state.appearance = { ...h.state.appearance, colorMode: 'dark' };
     h.notify({ appearance: { newValue: clone(h.state.appearance) } }); await h.settle();
     assert.equal(h.host.dataset.saveState, ''); assert.equal(status.textContent, '');
-    assert.equal(h.document.documentElement.dataset.colorMode, 'dark');
+    assert.equal(h.document.documentElement.dataset.savedColorMode, 'dark');
 });
 
 test('a genuine external appearance change clears saved status even when the template is unchanged', async () => {
@@ -253,7 +253,7 @@ test('same-template external appearance before submission is not recognized as t
         assert.equal(await pending, false); await h.settle();
         assert.equal(h.writes.length, 0); assert.equal(h.controller.preview, null);
         assert.equal(h.host.dataset.saveState, 'error');
-        assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'folio');
+        assert.equal(h.document.documentElement.dataset.savedTemplate, 'folio');
     }
 });
 
@@ -291,14 +291,14 @@ test('new-tab gallery previews A/B/C real root without writes, and Cancel reread
     const h = fixture(), original = clone(h.state);
     for (const id of ['graphite', 'folio', 'today']) {
         assert(await h.controller.previewTemplate(id));
-        assert.equal(h.document.documentElement.dataset.dashboardTemplate, id);
+        assert.equal(h.document.documentElement.dataset.savedTemplate, id);
     }
     assert.equal(h.starts, 1); assert.equal(h.writes.length, 0); assert.equal(h.sync.length, 0);
     assert(h.host.querySelector('[data-appearance-field="template"]').disabled);
     h.state.appearance = { template: 'paper', colorMode: 'dark' }; // missed notification: Cancel must read again
     await h.controller.cancelTemplatePreview();
-    assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'paper');
-    assert.equal(h.document.documentElement.dataset.colorMode, 'dark');
+    assert.equal(h.document.documentElement.dataset.savedTemplate, 'paper');
+    assert.equal(h.document.documentElement.dataset.savedColorMode, 'dark');
     assert.equal(h.draft.value, 'Unsubmitted task / scratchpad draft');
     assert.equal(h.writes.length, 0); assert.equal(h.sync.length, 0); assert.equal(h.ends, 1);
     delete original.appearance; const after = clone(h.state); delete after.appearance; assert.deepEqual(after, original);
@@ -328,7 +328,7 @@ test('source changes and settings replacement invalidate preview without replayi
         h.state[key] = next; h.notify({ [key]: { newValue: next } }); await h.settle();
         assert.equal(h.controller.preview, null); assert.equal(await h.controller.applyTemplatePreview(), false);
         assert.equal(h.writes.length, 0); assert.equal(h.sync.length, 0);
-        assert.equal(h.document.documentElement.dataset.dashboardTemplate, h.state.appearance.template);
+        assert.equal(h.document.documentElement.dataset.savedTemplate, h.state.appearance.template);
     }
 });
 
@@ -342,7 +342,7 @@ test('external appearance while Apply waits for lock cancels; it is never mistak
     h.notify({ appearance: { newValue: clone(h.state.appearance) } });
     gate.resolve(); await hold;
     assert.equal(await result, false); await h.settle();
-    assert.equal(h.writes.length, 0); assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'today');
+    assert.equal(h.writes.length, 0); assert.equal(h.document.documentElement.dataset.savedTemplate, 'today');
 });
 
 test('Close, disclosure collapse and Escape invalidate a delayed admission without late paint or write', async () => {
@@ -354,7 +354,7 @@ test('Close, disclosure collapse and Escape invalidate a delayed admission witho
         if (close === 'toggle') { h.details.open = false; h.details.dispatch('toggle'); }
         if (close === 'escape') h.event('keydown', { key: 'Escape', preventDefault() {} });
         gate.resolve(); assert.equal(await pending, false); await h.settle();
-        assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'clarity');
+        assert.equal(h.document.documentElement.dataset.savedTemplate, 'clarity');
         assert.equal(h.writes.length, 0); assert.equal(h.ends, 1); assert.equal(h.controller.preview, null);
     }
 });
@@ -364,9 +364,9 @@ test('pagehide drops volatile preview and blocks queued Apply; pageshow never re
     const gate = deferred(), entered = deferred();
     const hold = navigator.locks.request('local-itab-local-write', async () => { entered.resolve(); await gate.promise; }); await entered.promise;
     const apply = h.controller.applyTemplatePreview(); h.event('pagehide');
-    assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'clarity'); gate.resolve(); await hold;
+    assert.equal(h.document.documentElement.dataset.savedTemplate, 'clarity'); gate.resolve(); await hold;
     assert.equal(await apply, false); await h.settle(); assert.equal(h.writes.length, 0);
-    h.event('pageshow'); await h.settle(); assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'clarity');
+    h.event('pageshow'); await h.settle(); assert.equal(h.document.documentElement.dataset.savedTemplate, 'clarity');
 });
 
 test('readback failure keeps committed bytes, reports unconfirmed, retires ticket, and never rolls back', async () => {
@@ -379,7 +379,7 @@ test('readback failure keeps committed bytes, reports unconfirmed, retires ticke
     assert.equal(await h.controller.applyTemplatePreview(), false); assert.equal(h.writes.length, 1);
     delete h.hooks.get; delete h.hooks.afterSet;
     assert(await h.controller.previewTemplate('paper')); assert.equal(h.controller.confirmed.template, 'folio');
-    await h.controller.cancelTemplatePreview(); assert.equal(h.document.documentElement.dataset.dashboardTemplate, 'folio');
+    await h.controller.cancelTemplatePreview(); assert.equal(h.document.documentElement.dataset.savedTemplate, 'folio');
 });
 
 test('failed write is never success; a new preview uses fresh saved state, and pending ordinary saves reject admission', async () => {
@@ -484,7 +484,7 @@ test('cache-only favicon reads can finish on the current restored node after Can
     const image = 'data:image/png;base64,' + 'A'.repeat(240);
     h.context.isSafeImageDataUrl = () => true;
     h.context.window.faviconCache.peekIconDataUrl = () => { const gate = deferred(); reads.push(gate); return gate.promise; };
-    assert(c.beginTemplatePreview()); h.document.documentElement.dataset.dashboardTemplate = 'folio'; c.refreshTemplate();
+    assert(c.beginTemplatePreview()); h.document.documentElement.dataset.savedTemplate = 'folio'; c.refreshTemplate();
     const retired = h.grid.querySelector('.shortcut-icon'); const oldReads = [...reads];
     h.document.documentElement.dataset.dashboardTemplate = 'clarity'; c.refreshTemplate();
     const restored = h.grid.querySelector('.shortcut-icon'); const currentReads = reads.slice(oldReads.length);

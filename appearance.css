@@ -159,3 +159,8 @@
 :root[data-dashboard-template] .workspace-preset-button { max-width: 100%; min-height: 40px; margin: 4px 8px 4px 0; padding: 8px 12px; white-space: normal; border: 1px solid var(--template-border); border-radius: 6px; font: inherit; color: var(--template-text); background: var(--template-surface-raised); cursor: pointer; }
 :root[data-dashboard-template] .workspace-preset-button:disabled { opacity: .6; cursor: default; }
 :root[data-dashboard-template] .workspace-presets [hidden] { display: none; }
+
+/* One look, light or dark, following the system. The template and colour-mode
+ * choosers are retired; their saved values stay in storage untouched. */
+.appearance-controls > .appearance-field,
+.appearance-controls .template-gallery { display: none !important; }

@@ -648,9 +648,37 @@ class ConfigurationValidator {
                 icon: typeof link.icon === 'string' ? link.icon : '🌐',
                 category: typeof link.category === 'string' && link.category
                     ? link.category
-                    : 'work'
+                    : 'work',
+                // Optional shortcut group. Records without this field (all data
+                // saved before groups existed) keep their exact historical shape.
+                ...(Object.prototype.hasOwnProperty.call(link, 'group') ? { group: this.validateLinkGroup(link.group, storedURLs) } : {})
             };
         }).filter(link => link.title && link.url);
+    }
+
+    /**
+     * A group is one grid tile holding several sites. Members are plain
+     * {title, url, icon} records. A malformed group is rejected as a whole:
+     * silently dropping members would rewrite the user's saved content.
+     */
+    validateLinkGroup(value, storedURLs = false) {
+        const fail = () => { throw this.storedConfigurationError('Stored shortcut group is invalid.'); };
+        if (!Array.isArray(value) || value.length < 1 || value.length > 200) fail();
+        return value.map(member => {
+            if (!member || typeof member !== 'object' || Array.isArray(member)) fail();
+            if (Object.keys(member).some(key => !['title', 'url', 'icon'].includes(key))) fail();
+            if (typeof member.title !== 'string' || typeof member.url !== 'string' || typeof member.icon !== 'string') fail();
+            const title = member.title.trim(), rawUrl = member.url.trim();
+            let url = '';
+            try {
+                const parsed = new URL(/^[a-z][a-z0-9+.-]*:/i.test(rawUrl) ? rawUrl : `https://${rawUrl}`);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') url = parsed.toString();
+            } catch (_) {}
+            if (!title || !url) fail();
+            // Saved members are written normalized; never re-spell them on read.
+            if (storedURLs && (member.title !== title || member.url !== url)) fail();
+            return { title, url, icon: member.icon };
+        });
     }
 
     /**

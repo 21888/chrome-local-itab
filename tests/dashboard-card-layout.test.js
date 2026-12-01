@@ -177,7 +177,8 @@ for (const template of ['today', 'folio', 'column']) test(`${template}: new orde
     assert.equal(p.input.value, 'unsaved synthetic note');
     assert.equal(p.container.children.every(node => node.hidden), true);
     const diagram = p.document.querySelector('.card-layout-diagram');
-    assert.equal(diagram.dataset.template, template); assert.equal(diagram.dataset.layoutMode, 'template');
+    // Only one layout remains: a saved template keeps its stored value but the page is always the single current layout.
+    assert.equal(diagram.dataset.template, 'clarity'); assert.equal(f.raw.appearance.template, template); assert.equal(diagram.dataset.layoutMode, 'template');
     assert.match(p.document.querySelector('.card-layout-mode-note').textContent, /structure/);
     p.button('Save').dispatch('click'); await tick(); await tick();
     assert.equal(f.raw.appearance.customization.cardLayoutMode, 'template');

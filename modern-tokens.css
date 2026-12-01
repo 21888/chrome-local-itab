@@ -1,0 +1,77 @@
+/* Shared palette for the single current look, light and dark.
+ * Loaded after appearance.css on every extension page. The colour mode is set
+ * from the system preference by script; nothing here depends on saved data. */
+
+/* ---- Palette ---------------------------------------------------------- */
+html:root[data-dashboard-template="clarity"][data-color-mode="light"] {
+  --overlay-color: rgb(244 245 247 / 0%);
+  --template-page: #f4f5f7;
+  --template-surface: #ffffff;
+  --template-surface-raised: #eceef2;
+  --template-text: #14161a;
+  --template-muted: #6a707c;
+  --template-border: #e2e5ea;
+  --template-accent: #1d2026;
+  --template-accent-ink: #ffffff;
+  --template-accent-soft: #e9ebef;
+  --template-focus: #2f6bff;
+  --template-error: #c8402f;
+  --modern-shadow-sm: 0 1px 2px rgb(16 24 40 / 5%);
+  --modern-shadow-md: 0 1px 2px rgb(16 24 40 / 4%), 0 8px 24px rgb(16 24 40 / 7%);
+  --modern-shadow-lg: 0 2px 6px rgb(16 24 40 / 6%), 0 24px 64px rgb(16 24 40 / 16%);
+  --modern-scrim: rgb(15 18 25 / 32%);
+  --modern-hover: rgb(15 18 25 / 5%);
+  --modern-icon-bg: #ffffff;
+}
+html:root[data-dashboard-template="clarity"][data-color-mode="dark"] {
+  --overlay-color: rgb(14 15 17 / 0%);
+  --template-page: #0f1012;
+  --template-surface: #191b1f;
+  --template-surface-raised: #23262c;
+  --template-text: #eceef2;
+  --template-muted: #969ca8;
+  --template-border: #2b2f36;
+  --template-accent: #f1f2f4;
+  --template-accent-ink: #14161a;
+  --template-accent-soft: #2a2e35;
+  --template-focus: #7aa7ff;
+  --template-error: #ff9d8a;
+  --modern-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --modern-shadow-md: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
+  --modern-shadow-lg: 0 2px 6px rgb(0 0 0 / 35%), 0 24px 64px rgb(0 0 0 / 55%);
+  --modern-scrim: rgb(0 0 0 / 55%);
+  --modern-hover: rgb(255 255 255 / 6%);
+  --modern-icon-bg: #23262c;
+}
+
+/* Follow the system before any script runs, so a dark system never flashes light. */
+@media (prefers-color-scheme: dark) {
+  html:root[data-dashboard-template="clarity"][data-color-mode] {
+    color-scheme: dark;
+    --overlay-color: rgb(14 15 17 / 0%);
+    --template-page: #0f1012;
+    --template-surface: #191b1f;
+    --template-surface-raised: #23262c;
+    --template-text: #eceef2;
+    --template-muted: #969ca8;
+    --template-border: #2b2f36;
+    --template-accent: #f1f2f4;
+    --template-accent-ink: #14161a;
+    --template-accent-soft: #2a2e35;
+    --template-focus: #7aa7ff;
+    --template-error: #ff9d8a;
+    --modern-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+    --modern-shadow-md: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
+    --modern-shadow-lg: 0 2px 6px rgb(0 0 0 / 35%), 0 24px 64px rgb(0 0 0 / 55%);
+    --modern-scrim: rgb(0 0 0 / 55%);
+    --modern-hover: rgb(255 255 255 / 6%);
+    --modern-icon-bg: #23262c;
+  }
+}
+html:root[data-dashboard-template="clarity"] {
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-family);
+  --modern-ease: cubic-bezier(.2, .7, .2, 1);
+}
+/* Avoid a white flash before scripts set the colour mode on a dark system. */
+@media (prefers-color-scheme: dark) { html:not([data-color-mode="light"]) { background: #0f1012; color-scheme: dark; } }

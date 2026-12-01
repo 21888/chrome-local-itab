@@ -468,6 +468,9 @@ async function initializeDashboard() {
 }
 
 function updateTemplateIntro(template = 'clarity') {
+    // Only one layout remains; a previously saved template keeps its stored
+    // value but no longer changes the page.
+    template = 'clarity';
     if (window.LocalItabTemplates && !['clarity', 'graphite', 'folio'].includes(template)) {
         const copy = window.LocalItabTemplates.localize(template);
         setText(document.getElementById('template-heading'), copy.heading);
@@ -3828,7 +3831,14 @@ class ShortcutsComponent {
         content.dataset.action = 'open';
         content.dataset.index = String(index);
         content.draggable = true;
-        content.setAttribute('aria-label', `${(window.i18n && i18n.t('openInNewTab')) || 'Open in new tab'}: ${link.title || link.url}`);
+        const isGroup = window.LocalItabGroups?.isGroup(link);
+        if (isGroup) {
+            item.classList.add('shortcut-group');
+            content.setAttribute('aria-haspopup', 'dialog');
+        }
+        content.setAttribute('aria-label', isGroup
+            ? `${window.i18n?.t('shortcutGroupOpen') || 'Open group'}: ${link.title}`
+            : `${(window.i18n && i18n.t('openInNewTab')) || 'Open in new tab'}: ${link.title || link.url}`);
 
         const preview = this._templatePreview;
         this.appendShortcutContent(content, link, preview ? { cacheOnly: true,
@@ -3843,7 +3853,7 @@ class ShortcutsComponent {
         more.setAttribute('aria-expanded', 'false');
         // Keep the rendered record, not just its reusable array index. A detached
         // or superseded tile must never open actions for a different shortcut.
-        const fields = ['title', 'url', 'icon', 'category', 'layoutId'];
+        const fields = ['title', 'url', 'icon', 'category', 'layoutId', 'group'];
         const values = fields.map(field => link[field]);
         this._shortcutMenuTargets.set(more, { item, index,
             isCurrent: () => this.links[index] === link && fields.every((field, slot) => link[field] === values[slot]) });
@@ -3857,7 +3867,13 @@ class ShortcutsComponent {
         const icon = document.createElement('span');
         icon.className = 'shortcut-icon';
         icon.setAttribute('aria-hidden', 'true');
-        this.setShortcutIconContent(icon, link.icon || '🌐', link.url, options);
+        if (window.LocalItabGroups?.isGroup(link)) window.LocalItabGroups.renderIcon(this, icon, link, options);
+        else {
+            this.setShortcutIconContent(icon, link.icon || '🌐', link.url, options);
+            // Records that never chose an icon get a letter tile instead of
+            // a wall of identical globes. Presentation only; data is untouched.
+            if ((link.icon || '🌐') === '🌐') window.LocalItabGroups?.monogram(icon, link.title, link.url);
+        }
         const title = document.createElement('span');
         title.className = 'shortcut-title';
         title.textContent = link.title || '';
@@ -4141,7 +4157,10 @@ class ShortcutsComponent {
     }
 
     openShortcut(index) {
-        if (index >= 0 && index < this.links.length) this.openShortcutRecord(this.links[index]);
+        if (index < 0 || index >= this.links.length) return;
+        // A group never navigates directly: ask which of its sites to open.
+        if (window.LocalItabGroups?.isGroup(this.links[index])) window.LocalItabGroups.openPicker(this, index);
+        else this.openShortcutRecord(this.links[index]);
     }
 
     openShortcutRecord(link, reservedTab = null) {
@@ -4385,7 +4404,7 @@ class ShortcutsComponent {
             this._shortcutUndoReceipt = null;
             this.updateGrid();
             const count = Array.isArray(request.sites) ? saved.addedCount : saved.duplicate === false ? 1 : 0;
-            const fields = ['title', 'url', 'icon', 'category', 'layoutId'];
+            const fields = ['title', 'url', 'icon', 'category', 'layoutId', 'group'];
             // The verified storage transaction appends only genuine additions.
             // Prove the unchanged prefix and adopted projection before issuing a
             // runtime receipt; duplicates and uncertain outcomes get no receipt.
@@ -4503,6 +4522,7 @@ class ShortcutsComponent {
      */
     openEditModal(index) {
         if (index >= 0 && index < this.links.length) {
+            if (window.LocalItabGroups?.isGroup(this.links[index])) { window.LocalItabGroups.openEditor(this, index); return; }
             this.currentEditIndex = index;
             const link = this.links[index];
             this.showModal(((window.i18n && i18n.t('editShortcut')) || 'Edit Shortcut'), link.title, link.url, link.icon || '🌐');
@@ -4534,6 +4554,9 @@ class ShortcutsComponent {
         this.setSavingState(Boolean(this._pendingSave || this._shortcutOrderPending));
 
         modalTitle.textContent = title;
+        // Adding offers "Site | Group"; editing a site never changes its type.
+        const typeSwitch = this.modal.querySelector('#shortcut-type-switch');
+        if (typeSwitch) typeSwitch.hidden = this.currentEditIndex >= 0 || !window.LocalItabGroups;
         titleInput.value = currentTitle;
         urlInput.value = currentUrl;
         iconInput.value = currentIcon;
@@ -4572,7 +4595,8 @@ class ShortcutsComponent {
     hasUncommittedShortcutWork() {
         // A dismissed editor can still own an unresolved write. Delete/Undo and
         // conflict flags are not draft ownership and must not create warnings.
-        if (this._pendingSave || this.organizerView?.hasUncommittedWork() || this.navigationLibraryView?.hasUncommittedWork()) return true;
+        if (this._pendingSave || this.organizerView?.hasUncommittedWork() || this.navigationLibraryView?.hasUncommittedWork() ||
+            window.LocalItabGroups?.hasUncommittedWork()) return true;
         const baseline = this._shortcutDraftBaseline;
         if (!baseline || baseline.session !== this._modalSession || baseline.modal !== this.modal ||
             !this.modal?.classList.contains('active')) return false;
@@ -4622,6 +4646,7 @@ class ShortcutsComponent {
                         <button type="button" class="modal-close" id="modal-close" aria-label="${(window.i18n && i18n.t('cancel')) || 'Cancel'}">×</button>
                     </div>
                     <form class="modal-form" id="shortcut-form" novalidate>
+                        <div id="shortcut-type-switch" hidden></div>
                         <div class="form-group">
                             <label class="form-label" for="shortcut-title">${(window.i18n && i18n.t('title')) || 'Title'}</label>
                             <input type="text" class="form-input" id="shortcut-title" aria-describedby="title-error" aria-invalid="false" placeholder="${(window.i18n && i18n.t('title')) || 'Title'}" required>
@@ -4686,6 +4711,16 @@ class ShortcutsComponent {
      */
     attachModalEventListeners() {
         if (!this.modal) return;
+
+        const typeSlot = this.modal.querySelector('#shortcut-type-switch');
+        if (typeSlot && window.LocalItabGroups) {
+            typeSlot.replaceChildren(window.LocalItabGroups.createTypeSwitch('site', () => {
+                // Carry a started site over as the group's first member.
+                const [title, url] = this.readShortcutDraft();
+                this.hideModal();
+                window.LocalItabGroups.openEditor(this, -1, url.trim() ? { members: [{ title: title.trim(), url: url.trim() }, null] } : null);
+            }));
+        }
 
         // Close button
         const closeBtn = this.modal.querySelector('#modal-close');

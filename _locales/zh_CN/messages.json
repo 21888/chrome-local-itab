@@ -2500,10 +2500,10 @@
     "message": "保存失败，请重试。"
   },
   "templateAppearance": {
-    "message": "模版与明暗"
+    "message": "外观"
   },
   "templateAppearanceDesc": {
-    "message": "为此工作区选择视觉模板和明暗配色。更改会立即保存，不影响网站和布局。"
+    "message": "界面只有一套风格，浅色或深色自动跟随系统设置。这里可以自定义背景与卡片。"
   },
   "templateBrandDescription": {
     "message": "让每次打开，都更从容"
@@ -8620,5 +8620,56 @@
   },
   "subscriptionUsageClaudeOpen": {
     "message": "打开 Claude 用量指南"
+  },
+  "shortcutGroupCount": {
+    "message": "$1 个网站"
+  },
+  "shortcutGroupEdit": {
+    "message": "编辑组"
+  },
+  "shortcutGroupOpen": {
+    "message": "打开组"
+  },
+  "shortcutGroupMemberTitle": {
+    "message": "名称"
+  },
+  "shortcutGroupRemoveMember": {
+    "message": "从组中移除"
+  },
+  "shortcutGroupEditTitle": {
+    "message": "编辑组"
+  },
+  "shortcutGroupAddTitle": {
+    "message": "添加组"
+  },
+  "shortcutGroupNamePlaceholder": {
+    "message": "例如：设计工具"
+  },
+  "shortcutGroupIconPlaceholder": {
+    "message": "可选，填一个表情；留空则显示组内网站图标"
+  },
+  "shortcutGroupName": {
+    "message": "组名称"
+  },
+  "shortcutGroupMembers": {
+    "message": "组内网站"
+  },
+  "shortcutGroupAddMember": {
+    "message": "添加网站"
+  },
+  "shortcutGroupNameRequired": {
+    "message": "请填写组名称。"
+  },
+  "shortcutGroupEmpty": {
+    "message": "请至少添加一个网站。"
+  },
+  "shortcutTypeLabel": {
+    "message": "快捷方式类型"
+  },
+  "shortcutTypeSite": {
+    "message": "网站"
+  },
+  "shortcutTypeGroup": {
+    "message": "组"
   }
 }

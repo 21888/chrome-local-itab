@@ -76,3 +76,8 @@ p + p { margin-top: 10px; }
 .recovery-site-filter:focus-visible { outline: 2px solid var(--recovery-focus); outline-offset: 3px; }
 .recovery-filter .recovery-help { flex: 1 0 100%; }
 .recovery-filter-count { margin-top: 12px; font-size: .85rem; }
+
+/* Current neutral palette (matches the rest of the extension). Appended as an
+ * override so the page keeps following the system light/dark setting. */
+html:root { --recovery-bg: #f4f5f7; --recovery-surface: #ffffff; --recovery-text: #14161a; --recovery-muted: #5f6570; --recovery-line: #e2e5ea; --recovery-accent: #1d2026; --recovery-tint: #eceef2; --recovery-warn: #7a4b00; --recovery-warn-bg: #fff6e0; --recovery-error: #b3261e; --recovery-error-bg: #fdecea; --recovery-focus: #2f6bff; }
+@media (prefers-color-scheme: dark) { html:root { --recovery-bg: #0f1012; --recovery-surface: #191b1f; --recovery-text: #eceef2; --recovery-muted: #a2a8b3; --recovery-line: #2b2f36; --recovery-accent: #f1f2f4; --recovery-tint: #23262c; --recovery-warn: #f3cf8c; --recovery-warn-bg: #2e2717; --recovery-error: #ffb4a8; --recovery-error-bg: #33201d; --recovery-focus: #7aa7ff; } }

@@ -147,8 +147,8 @@ for (const order of ['template-first', 'color-first']) bounded(`concurrent dashb
     for (const page of [a, b]) {
         same(page.controller.confirmed, appearance('folio', 'dark'));
         assert.equal(page.control('template').value, 'folio'); assert.equal(page.control('colorMode').value, 'dark');
-        assert.equal(page.document.documentElement.dataset.dashboardTemplate, 'folio');
-        assert.equal(page.document.documentElement.dataset.colorMode, 'dark');
+        assert.equal(page.document.documentElement.dataset.savedTemplate, 'folio');
+        assert.equal(page.document.documentElement.dataset.savedColorMode, 'dark');
     }
     assert(f.writes.every(value => Object.keys(value).join() === 'appearance'));
     assert(f.reads.filter(read => read.keys?.includes(GENERATION)).every(read => read.held), 'generation reads are inside the write lock');
@@ -194,7 +194,7 @@ bounded('failure of newest choice restores the preceding committed local choice 
     f.hooks.write = async () => { throw new Error('later write failed'); }; gate.resume();
     same(await Promise.all([first, next]), [true, false]); await f.settle();
     same(f.state().appearance, appearance('graphite')); same(a.controller.confirmed, appearance('graphite'));
-    assert.equal(a.document.documentElement.dataset.dashboardTemplate, 'graphite');
+    assert.equal(a.document.documentElement.dataset.savedTemplate, 'graphite');
     assert.equal(a.host.dataset.saveState, 'error'); assert.match(a.status.textContent, /Could not save/);
 });
 

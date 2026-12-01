@@ -11,8 +11,13 @@
                 const entry = registry.workspaces.find(item => item.id === registry.lastUsedId);
                 const values = await workspaces.manager.readBundle(entry); appearance = values.appearance;
             } else appearance = raw.appearance;
-            if (appearance && ['light', 'dark'].includes(appearance.colorMode)) root.document.documentElement.dataset.colorMode = appearance.colorMode;
-            if (appearance && /^[a-z][a-z0-9-]*$/.test(appearance.template)) root.document.documentElement.dataset.dashboardTemplate = appearance.template;
+            // One look in two tones: saved template/colour mode are kept in
+            // storage but the page always follows the system light/dark setting.
+            const dark = root.matchMedia?.('(prefers-color-scheme: dark)');
+            const paint = () => { root.document.documentElement.dataset.colorMode = dark?.matches ? 'dark' : 'light'; };
+            root.document.documentElement.dataset.dashboardTemplate = 'clarity';
+            paint();
+            dark?.addEventListener?.('change', paint);
         } catch (_) { /* Appearance failure never changes or blocks personal content. */ }
     }
     async function boot() {

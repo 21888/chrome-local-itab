@@ -1,0 +1,681 @@
+/* Modern presentation layer for the default (Clarity) template.
+ *
+ * Loaded last. Presentation only: no selector here reads or changes saved
+ * data, and every user-owned override keeps priority because it is inline
+ * (icon size, title size/colour, column count, custom background, card
+ * geometry). Other templates only receive the new palette-independent
+ * dialog/menu polish at the end of this file. */
+
+/* The light/dark palette lives in modern-tokens.css, shared by every page. */
+
+html:root[data-dashboard-template="clarity"] {
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --modern-ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* Decorative layers from the old design never show in this template. */
+  :is(.geometric-bg, .background-overlay) { display: none; }
+  body { font-family: var(--font-family); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  .skip-link:not(:focus) { box-shadow: none; }
+  ::selection { background: color-mix(in srgb, var(--template-focus) 28%, transparent); }
+
+  /* ---- Frame ---------------------------------------------------------- */
+  #dashboard {
+    --template-nav-width: 196px;
+    --template-column-gap: 40px;
+    --template-control-radius: 10px;
+    --template-card-radius: 16px;
+    --template-tile-radius: 18px;
+    --shortcut-icon-size: 56px;
+    --shortcut-icon-font: 28px;
+    --shortcut-title-size: 13px;
+    max-width: 1320px;
+    padding-top: 20px;
+    font-size: calc(14px * var(--ui-scale, 1));
+    letter-spacing: -.003em;
+  }
+  body:not(.dashboard-hidden) #dashboard > .main-content-wrapper { gap: 0; }
+  #dashboard :is(button, select, input, summary, a):focus-visible {
+    outline: 2px solid var(--template-focus);
+    outline-offset: 2px;
+  }
+
+  /* ---- Left rail: brand + categories, no box -------------------------- */
+  #dashboard > .category-nav {
+    position: sticky;
+    top: 20px;
+    padding: 6px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  #dashboard .template-brand { margin: 0 0 28px; padding: 0 10px; gap: 10px; align-items: center; }
+  #dashboard .template-brand-mark { width: 28px; height: 28px; border-radius: 8px; }
+  #dashboard .template-brand-name { font-size: 16px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+  #dashboard .template-brand-name strong { font-weight: 700; }
+  #dashboard .template-brand-description { display: none; }
+  #dashboard .category-nav-header { padding: 0 6px 6px 10px; min-height: 30px; }
+  #dashboard .category-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--template-muted); }
+  #dashboard .category-manage-btn {
+    width: 28px; height: 28px; min-width: 28px; min-height: 28px;
+    border: 0; border-radius: 8px; background: transparent; color: var(--template-muted);
+    opacity: 0; transition: opacity 140ms var(--modern-ease), background-color 140ms;
+  }
+  #dashboard .category-manage-btn svg { width: 15px; height: 15px; }
+  #dashboard .category-nav:is(:hover, :focus-within) .category-manage-btn { opacity: 1; }
+  #dashboard .category-manage-btn:hover { background: var(--modern-hover); color: var(--template-text); }
+  #dashboard #category-list { gap: 2px; }
+  #dashboard .category-item {
+    min-height: 36px;
+    padding: 6px 10px;
+    gap: 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--template-muted);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: none;
+    transition: background-color 140ms var(--modern-ease), color 140ms var(--modern-ease);
+  }
+  #dashboard .category-item::before, #dashboard .category-item::after { display: none; }
+  #dashboard .category-item:hover { background: var(--modern-hover); color: var(--template-text); transform: none; }
+  #dashboard .category-item.active {
+    background: var(--template-surface);
+    color: var(--template-text);
+    font-weight: 600;
+    box-shadow: var(--modern-shadow-sm), 0 0 0 1px var(--template-border);
+  }
+  #dashboard .category-icon { font-size: 15px; width: 20px; text-align: center; filter: saturate(.9); }
+  #dashboard .category-count {
+    min-width: 0; padding: 0; border: 0; background: transparent;
+    font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--template-muted); opacity: .8;
+  }
+
+  /* ---- Top bar: workspace left, tools right --------------------------- */
+  #dashboard #workspace-switcher { align-items: center; gap: 4px 4px; min-height: 36px; }
+  #dashboard #workspace-switcher .spaces-switch {
+    order: -1;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--template-text);
+    font-size: 13px;
+    font-weight: 550;
+    box-shadow: none;
+  }
+  #dashboard #workspace-switcher .spaces-switch:hover { background: var(--modern-hover); }
+  #dashboard #workspace-switcher .spaces-manage {
+    padding: 5px 8px;
+    border-radius: 8px;
+    color: var(--template-muted);
+    font-size: 12px;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 160ms var(--modern-ease), background-color 140ms, color 140ms;
+  }
+  /* Secondary workspace links stay out of the way until the bar is used. */
+  #dashboard #workspace-switcher:is(:hover, :focus-within) .spaces-manage,
+  #dashboard #workspace-switcher .spaces-invalid .spaces-manage { opacity: 1; }
+  #dashboard #workspace-switcher .spaces-manage:hover { background: var(--modern-hover); color: var(--template-text); }
+  #dashboard #workspace-switcher .spaces-pinned { display: none; }
+  #dashboard #workspace-switcher .spaces-status:empty { display: none; }
+  #dashboard #workspace-switcher .spaces-invalid {
+    padding: 14px 16px; border: 1px solid var(--template-border); border-radius: 14px; background: var(--template-surface);
+  }
+
+  #dashboard .settings-nav { gap: 2px; align-items: center; }
+  #dashboard .clarity-disclosure > summary,
+  #dashboard .settings-button,
+  #dashboard .settings-nav > :is(a, button):not(.settings-button) {
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--template-muted);
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: none;
+    transition: background-color 140ms var(--modern-ease), color 140ms var(--modern-ease);
+  }
+  #dashboard .settings-button { width: 32px; height: 32px; min-width: 32px; padding: 0; }
+  #dashboard .settings-button svg { width: 16px; height: 16px; }
+  #dashboard .clarity-disclosure > summary::after { width: 5px; height: 5px; opacity: .7; }
+  #dashboard :is(.clarity-disclosure > summary, .settings-button, .settings-nav > :is(a, button)):hover { background: var(--modern-hover); color: var(--template-text); }
+  #dashboard .clarity-disclosure[open] > summary { background: var(--template-accent-soft); color: var(--template-text); border: 0; }
+  #dashboard .clarity-disclosure-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    width: min(520px, calc(100vw - 48px));
+    max-height: min(70vh, 640px);
+    margin: 0;
+    padding: 18px;
+    border: 1px solid var(--template-border);
+    border-radius: 16px;
+    background: var(--template-surface);
+    box-shadow: var(--modern-shadow-lg);
+  }
+  #dashboard .clarity-tools-panel { width: 240px; padding: 6px; }
+
+  /* ---- Hero: clock and greeting, centred ------------------------------ */
+  #dashboard #clock-container {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    padding: clamp(20px, 5vh, 56px) 0 0;
+    text-align: center;
+  }
+  #dashboard .clock-display { align-items: center; text-align: center; }
+  #dashboard .time-display {
+    font-size: clamp(56px, 6.4vw, 88px);
+    font-weight: 560;
+    letter-spacing: -.045em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--template-text);
+    text-shadow: none;
+  }
+  #dashboard .date-display { margin-top: 12px; font-size: 13px; font-weight: 500; color: var(--template-muted); letter-spacing: 0; }
+  #dashboard .month-calendar { margin-top: 6px; }
+  #dashboard .month-calendar > summary {
+    display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 12px; color: var(--template-muted);
+    opacity: 0; transition: opacity 160ms var(--modern-ease), background-color 140ms;
+  }
+  #dashboard #clock-container:is(:hover, :focus-within) .month-calendar > summary,
+  #dashboard .month-calendar[open] > summary { opacity: 1; }
+  #dashboard .month-calendar > summary:hover { background: var(--modern-hover); color: var(--template-text); }
+  #dashboard .month-calendar-panel {
+    margin-top: 10px; padding: 16px; text-align: left;
+    border: 1px solid var(--template-border); border-radius: 16px; background: var(--template-surface); box-shadow: var(--modern-shadow-md);
+  }
+
+  #dashboard .template-intro {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: center;
+    padding: 10px 0 0;
+    text-align: center;
+  }
+  #dashboard .template-intro h1 { font-size: 15px; font-weight: 500; letter-spacing: 0; line-height: 1.5; color: var(--template-muted); }
+  #dashboard .template-intro p { display: none; }
+  /* Tool panels are popovers under their button; the page never jumps. */
+  #dashboard:has(.clarity-disclosure[open]) .settings-nav { grid-column: 2; grid-row: 1; align-items: center; justify-content: flex-end; }
+  #dashboard:has(.clarity-disclosure[open]) #clock-container { grid-row: 2; }
+  #dashboard:has(.clarity-disclosure[open]) .template-intro { grid-row: 3; }
+  #dashboard:has(.clarity-disclosure[open]) #search-container { grid-row: 4; }
+  #dashboard:has(.clarity-disclosure[open]) .dashboard-main { grid-row: 5; }
+  #dashboard .clarity-disclosure, #dashboard .clarity-disclosure[open], #dashboard .clarity-disclosure:not([open]) { position: relative; flex: 0 0 auto; }
+
+  /* ---- Search: one centred field -------------------------------------- */
+  #dashboard #search-container {
+    grid-row: 4;
+    justify-self: center;
+    width: min(720px, 100%);
+    padding: 28px 0 0;
+  }
+  #dashboard .search-form {
+    min-height: 0;
+    padding: 6px;
+    gap: 0 4px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    border: 1px solid var(--template-border);
+    border-radius: 18px;
+    background: var(--template-surface);
+    box-shadow: var(--modern-shadow-md);
+    transition: border-color 160ms var(--modern-ease), box-shadow 160ms var(--modern-ease);
+  }
+  #dashboard .search-form:focus-within {
+    border-color: color-mix(in srgb, var(--template-focus) 55%, var(--template-border));
+    box-shadow: var(--modern-shadow-md), 0 0 0 4px color-mix(in srgb, var(--template-focus) 16%, transparent);
+  }
+  #dashboard :is(.search-engine-select, .search-input, .search-submit) { height: 46px; min-height: 46px; font-size: 15px; }
+  #dashboard .search-engine-select {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 132px;
+    border: 0;
+    border-radius: 12px;
+    padding-inline: 12px 26px;
+    background-color: transparent;
+    color: var(--template-muted);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  #dashboard .search-engine-select:hover { background-color: var(--modern-hover); color: var(--template-text); }
+  #dashboard .search-input {
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--template-text);
+    outline: none;
+  }
+  #dashboard .search-input:focus-visible { outline: none; }
+  #dashboard .search-submit {
+    min-width: 0;
+    padding-inline: 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--template-accent);
+    color: var(--template-accent-ink);
+    font-size: 14px;
+    font-weight: 600;
+    transition: opacity 140ms, transform 140ms var(--modern-ease);
+  }
+  #dashboard .search-submit:hover { opacity: .88; }
+  #dashboard .search-submit:active { transform: scale(.97); }
+  /* Helper lines stay quiet until the search is in use. */
+  #dashboard .search-calculator-status,
+  #dashboard .search-calculator-recent > summary {
+    padding-inline: 12px;
+    font-size: 12px;
+    color: var(--template-muted);
+  }
+  #dashboard .search-form:not(:focus-within) .search-calculator-status,
+  #dashboard .search-form:not(:focus-within) .search-calculator-recent:not([open]) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  #dashboard .search-calculator-status { padding-top: 8px; }
+  #dashboard .search-calculator-recent { padding-bottom: 6px; }
+  #dashboard :is(.search-calculator-result, .search-custom-config) { margin: 6px; padding: 12px; border: 0; border-radius: 12px; background: var(--template-surface-raised); }
+  #dashboard :is(.search-calculator-result, .search-custom-config, .search-calculator-recent) button {
+    min-height: 32px; padding: 5px 12px; border: 1px solid var(--template-border); border-radius: 9px; background: var(--template-surface); color: var(--template-text); font-size: 12px;
+  }
+
+  /* ---- Shortcuts: icon grid ------------------------------------------- */
+  #dashboard .dashboard-main { grid-row: 5; gap: 40px; padding-top: clamp(28px, 5vh, 52px); }
+  #dashboard .shortcuts-header { padding: 0 4px; margin-bottom: 14px; gap: 6px 4px; align-items: center; }
+  #dashboard .shortcuts-header .shortcuts-title {
+    margin-inline-end: auto;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--template-muted);
+  }
+  #dashboard .shortcuts-header :is(button, select) {
+    min-height: 30px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--template-muted);
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: none;
+  }
+  #dashboard .shortcuts-header select { padding-inline-end: 24px; }
+  #dashboard .shortcuts-header :is(button, select):is(:hover, :focus-visible) { background-color: var(--modern-hover); color: var(--template-text); }
+  #dashboard .shortcuts-header .layout-field { gap: 2px; }
+  #dashboard .shortcuts-header .layout-field > span { font-size: 12px; color: var(--template-muted); opacity: .75; }
+  #dashboard .shortcuts-header .layout-status { font-size: 11px; color: var(--template-muted); }
+  #dashboard .shortcuts-header .finder-key-hint {
+    margin-inline-start: 6px; padding: 0 5px; border: 1px solid var(--template-border); border-radius: 5px;
+    background: var(--template-surface); font: 500 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--template-muted);
+  }
+
+  #dashboard #shortcuts-grid:not(.free-layout) { gap: 4px; }
+  #dashboard #shortcuts-grid:not(.free-layout) > .shortcut-item {
+    min-height: 0;
+    padding: 16px 6px 12px;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color 160ms var(--modern-ease);
+  }
+  #dashboard #shortcuts-grid:not(.free-layout) > .shortcut-item:not(.add-shortcut):is(:hover, :focus-within) {
+    border: 0;
+    background: var(--modern-hover);
+    box-shadow: none;
+    transform: none;
+  }
+  #dashboard #shortcuts-grid:not(.free-layout) > .shortcut-item:not(.add-shortcut) .shortcut-launch { padding-block-start: 0; }
+  #dashboard .shortcut-content { gap: 10px; }
+  #dashboard .shortcut-launch:focus-visible { outline-offset: 6px; border-radius: 14px; }
+  #dashboard .shortcut-icon {
+    border: 0;
+    border-radius: 27%;
+    background: var(--modern-icon-bg);
+    box-shadow: 0 0 0 1px rgb(15 18 25 / 6%), 0 1px 2px rgb(15 18 25 / 6%), 0 6px 14px rgb(15 18 25 / 7%);
+    transition: transform 200ms var(--modern-ease), box-shadow 200ms var(--modern-ease);
+  }
+  #dashboard .shortcut-icon:has(img) { padding: 18%; box-sizing: border-box; }
+  #dashboard .shortcut-icon.is-group-mosaic { padding: 13%; }
+  #dashboard .shortcut-icon.is-group-mosaic .shortcut-group-mini { border-radius: 30%; }
+  #dashboard .shortcut-item:not(.add-shortcut):is(:hover, :focus-within) .shortcut-icon {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 0 0 1px rgb(15 18 25 / 6%), 0 2px 4px rgb(15 18 25 / 8%), 0 12px 24px rgb(15 18 25 / 12%);
+  }
+  #dashboard .shortcut-item:active .shortcut-icon { transform: scale(.96); }
+  #dashboard #shortcuts-grid .shortcut-title {
+    font-size: var(--shortcut-title-size, 13px);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--shortcut-title-color, var(--template-text));
+  }
+  /* Letter tiles: saturated, like an app icon. */
+  #dashboard .shortcut-icon[data-monogram]:not(:has(img)) {
+    --monogram-ink: #fff;
+    background: linear-gradient(160deg, hsl(var(--monogram-hue) 68% 60%), hsl(var(--monogram-hue) 64% 48%)) !important;
+  }
+  #dashboard .shortcut-group-mini[data-monogram]:not(:has(img)) { --monogram-ink: #fff; border: 0 !important; background: hsl(var(--monogram-hue) 64% 54%) !important; }
+  #dashboard .shortcut-icon[data-monogram]:not(:has(img))::before { font-weight: 600; font-size: calc(var(--shortcut-icon-size) * .42); }
+
+  #dashboard #shortcuts-grid:not(.free-layout) > .add-shortcut { border: 0; background: transparent; }
+  #dashboard .add-shortcut .shortcut-icon {
+    border: 1.5px dashed color-mix(in srgb, var(--template-muted) 45%, transparent);
+    background: transparent;
+    box-shadow: none;
+    color: var(--template-muted);
+    font-weight: 300;
+  }
+  #dashboard .add-shortcut .shortcut-title { color: var(--template-muted) !important; }
+  #dashboard .add-shortcut:is(:hover, :focus-visible) .shortcut-icon { border-color: var(--template-text); color: var(--template-text); transform: none; }
+  #dashboard .add-shortcut:is(:hover, :focus-visible) { background: var(--modern-hover); }
+
+  #dashboard .shortcut-actions { top: 6px; right: 6px; }
+  #dashboard .shortcut-action-btn.more {
+    width: 24px; height: 24px; flex-basis: 24px;
+    border: 0; border-radius: 8px;
+    background: var(--template-surface);
+    color: var(--template-muted);
+    font-size: 16px;
+    box-shadow: var(--modern-shadow-sm), 0 0 0 1px var(--template-border);
+  }
+  #dashboard .shortcut-action-btn.more:is(:hover, [aria-expanded="true"]) { color: var(--template-text); background: var(--template-surface); }
+
+  #dashboard .shortcuts-empty-state {
+    padding: 48px 24px; border: 1.5px dashed var(--template-border); border-radius: 20px; background: transparent; color: var(--template-muted);
+  }
+  #dashboard .empty-action-btn {
+    min-height: 36px; padding: 7px 16px; border: 1px solid var(--template-border); border-radius: 10px;
+    background: var(--template-surface); color: var(--template-text); font-size: 13px; font-weight: 550; box-shadow: var(--modern-shadow-sm);
+  }
+  #dashboard .shortcut-undo-bar, #dashboard [class*="shortcut-undo"]:not(:empty):not(.sr-only) { border-radius: 12px; }
+
+  /* Free placement keeps its own geometry; only the tile skin follows. */
+  #dashboard #shortcuts-grid.free-layout > .shortcut-item { border: 0; background: transparent; box-shadow: none; border-radius: 18px; }
+  #dashboard #shortcuts-grid.free-layout > .shortcut-item:not(.add-shortcut):hover { background: var(--modern-hover); }
+
+  /* ---- Information cards ---------------------------------------------- */
+  #dashboard #info-cards-container { padding-top: 0; gap: 16px; }
+  #dashboard .info-card,
+  #dashboard #info-cards-container > article:not([hidden]) {
+    padding: 20px;
+    border: 1px solid var(--template-border);
+    border-radius: 18px;
+    background: var(--template-surface);
+    box-shadow: var(--modern-shadow-sm);
+  }
+  #dashboard .info-card-title { font-size: 13px; font-weight: 600; color: var(--template-muted); letter-spacing: 0; }
+  #dashboard #info-cards-container :is(button, select, input, textarea) { border-radius: 9px; }
+
+  #dashboard .dashboard-footer { padding: 40px 0 24px; }
+  #dashboard .quote-section { font-size: 13px; color: var(--template-muted); text-align: center; opacity: .85; }
+  #dashboard .update-notice { border-radius: 14px; border: 1px solid var(--template-border); background: var(--template-surface); box-shadow: var(--modern-shadow-sm); }
+
+  /* ---- Appearance panel ----------------------------------------------- */
+  #dashboard .appearance-controls { gap: 14px; }
+  #dashboard .appearance-field > span { font-size: 12px; font-weight: 550; color: var(--template-muted); }
+  #dashboard .appearance-controls :is(button, select),
+  .customize-launch {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--template-border);
+    border-radius: 10px;
+    background-color: var(--template-surface);
+    color: var(--template-text);
+    font-size: 13px;
+  }
+  #dashboard .template-gallery > summary { font-size: 13px; color: var(--template-muted); border-radius: 8px; }
+  #dashboard .template-gallery-choice { border-radius: 14px; border: 1px solid var(--template-border); background: var(--template-surface); }
+  #dashboard .template-gallery-choice:hover { border-color: var(--template-text); }
+  #dashboard .clarity-tools-panel .prompt-library-entry {
+    min-height: 40px; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--template-text); font-size: 14px; text-decoration: none;
+  }
+  #dashboard .clarity-tools-panel .prompt-library-entry:hover { background: var(--modern-hover); }
+
+  /* ---- Dialogs --------------------------------------------------------- */
+  .modal-overlay {
+    background: var(--modern-scrim);
+    backdrop-filter: blur(6px) saturate(1.1);
+    -webkit-backdrop-filter: blur(6px) saturate(1.1);
+    transition: opacity 180ms var(--modern-ease);
+  }
+  .modal-overlay .modal {
+    padding: 24px;
+    border: 1px solid var(--template-border);
+    border-radius: 20px;
+    background: var(--template-surface);
+    box-shadow: var(--modern-shadow-lg);
+    transform: translateY(8px) scale(.98);
+    opacity: 0;
+    transition: transform 220ms var(--modern-ease), opacity 180ms var(--modern-ease);
+  }
+  .modal-overlay.active .modal { transform: none; opacity: 1; }
+  .modal-overlay .modal-header { margin-bottom: 18px; }
+  .modal-overlay .modal-title { font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+  .modal-overlay .modal-close {
+    width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+    border: 0; border-radius: 9px; background: transparent; color: var(--template-muted); font-size: 20px; line-height: 1;
+  }
+  .modal-overlay .modal-close:hover { background: var(--modern-hover); color: var(--template-text); transform: none; }
+  .modal-overlay .modal .modal-form { gap: 16px; }
+  .modal-overlay .modal .form-label { margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--template-muted); }
+  .modal-overlay .modal .form-input,
+  .modal-overlay .modal :is(input[type="text"], input[type="search"], input[type="url"], select, textarea) {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--template-border);
+    border-radius: 10px;
+    background-color: var(--template-surface);
+    color: var(--template-text);
+    font-size: 14px;
+    box-shadow: none;
+    transition: border-color 140ms, box-shadow 140ms;
+  }
+  .modal-overlay .modal :is(.form-input, input, select, textarea):hover { border-color: color-mix(in srgb, var(--template-muted) 55%, var(--template-border)); }
+  .modal-overlay .modal :is(.form-input, input, select, textarea):focus {
+    outline: none;
+    border-color: var(--template-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--template-focus) 20%, transparent);
+  }
+  .modal-overlay .modal .form-hint { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--template-muted); }
+  .modal-overlay .modal .modal-actions { margin-top: 8px; gap: 8px; justify-content: flex-end; }
+  .modal-overlay .modal .modal-btn {
+    min-height: 38px;
+    padding: 8px 16px;
+    border: 1px solid var(--template-border);
+    border-radius: 10px;
+    background: var(--template-surface);
+    color: var(--template-text);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+    transition: background-color 140ms, opacity 140ms, transform 140ms var(--modern-ease);
+  }
+  .modal-overlay .modal .modal-btn:hover { background: var(--template-surface-raised); }
+  .modal-overlay .modal .modal-btn:active { transform: scale(.98); }
+  .modal-overlay .modal .modal-btn.primary { border-color: transparent; background: var(--template-accent); color: var(--template-accent-ink); }
+  .modal-overlay .modal .modal-btn.primary:hover { background: var(--template-accent); opacity: .88; }
+  .modal-overlay .modal .modal-btn.danger { border-color: transparent; background: var(--template-error); color: #fff; }
+  .modal-overlay .modal .modal-btn:disabled { opacity: .5; }
+  .modal-overlay .modal .icon-fetch-btn { width: 40px; height: 40px; border: 1px solid var(--template-border); border-radius: 10px; background: var(--template-surface); color: var(--template-muted); }
+  .modal-overlay .modal .icon-fetch-btn:hover { background: var(--template-surface-raised); color: var(--template-text); }
+  .shortcut-preview-panel { padding: 14px; border: 0; border-radius: 14px; background: var(--template-surface-raised); }
+  .shortcut-preview-panel .form-hint:last-child { display: none; }
+  .shortcut-edit-preview .shortcut-icon { border: 0; border-radius: 27%; background: var(--modern-icon-bg); box-shadow: 0 0 0 1px rgb(15 18 25 / 6%), 0 4px 10px rgb(15 18 25 / 8%); }
+  .confirm-shortcut-info { border: 0; border-radius: 12px; background: var(--template-surface-raised); }
+
+  .shortcut-type-switch { border: 0; border-radius: 11px; background: var(--template-surface-raised); }
+  .shortcut-type-option { border-radius: 8px; }
+  .shortcut-group-member { border-radius: 16px; }
+  .shortcut-group-member:hover { background: var(--modern-hover); }
+  .shortcut-group-member .shortcut-icon { border: 0; border-radius: 27%; background: var(--modern-icon-bg); box-shadow: 0 0 0 1px rgb(15 18 25 / 6%), 0 4px 10px rgb(15 18 25 / 8%); }
+  .shortcut-group-member .shortcut-icon:has(img) { padding: 18%; box-sizing: border-box; }
+  .shortcut-group-member .shortcut-icon[data-monogram]:not(:has(img)) { --monogram-ink: #fff; background: linear-gradient(160deg, hsl(var(--monogram-hue) 62% 58%), hsl(var(--monogram-hue) 58% 46%)) !important; }
+  .shortcut-group-row-remove, .shortcut-group-add-row { border-radius: 10px; }
+  .shortcut-group-row-remove { width: 40px; height: 40px; }
+  .shortcut-group-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 40px; }
+
+  /* ---- Secondary dialogs (finder, organizer, workspaces, AI, customise) -- */
+  :is(.finder-overlay, .organizer-overlay, .navigation-library-overlay, .spaces-overlay, .ai-context-overlay, .customize-overlay) {
+    background: var(--modern-scrim);
+    backdrop-filter: blur(6px) saturate(1.1);
+    -webkit-backdrop-filter: blur(6px) saturate(1.1);
+  }
+  :is(.finder-panel, .organizer-panel, .navigation-library-panel, .spaces-dialog, .ai-context-dialog, .customize-panel) {
+    border: 1px solid var(--template-border);
+    border-radius: 20px;
+    background: var(--template-surface);
+    color: var(--template-text);
+    box-shadow: var(--modern-shadow-lg);
+  }
+  :is(.finder-panel, .organizer-panel, .spaces-dialog, .ai-context-dialog, .customize-panel) {
+    padding: 24px;
+    font-size: 13px;
+    line-height: 1.55;
+
+    :is(h2, h3) { margin: 0 0 6px; font-weight: 650; letter-spacing: -.015em; color: var(--template-text); }
+    h2 { font-size: 18px; }
+    h3 { font-size: 14px; }
+    p { color: var(--template-muted); }
+    label { font-size: 12px; font-weight: 600; color: var(--template-muted); }
+    button {
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 1px solid var(--template-border);
+      border-radius: 9px;
+      background: var(--template-surface);
+      color: var(--template-text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      box-shadow: none;
+      transition: background-color 140ms, border-color 140ms;
+    }
+    button:hover:not(:disabled) { background: var(--template-surface-raised); }
+    button:disabled { opacity: .45; cursor: default; }
+    :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]), select, textarea) {
+      min-height: 38px;
+      padding: 7px 11px;
+      border: 1px solid var(--template-border);
+      border-radius: 10px;
+      background-color: var(--template-surface);
+      color: var(--template-text);
+      font: inherit;
+      font-size: 14px;
+      box-shadow: none;
+    }
+    :is(input, select, textarea):focus { outline: none; border-color: var(--template-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--template-focus) 20%, transparent); }
+    :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--template-accent); width: 15px; height: 15px; }
+    details > summary { cursor: pointer; font-weight: 550; color: var(--template-text); }
+    a { color: var(--template-text); text-underline-offset: 3px; }
+  }
+  .ai-context-dialog :is(section, fieldset, details) { border-color: var(--template-border); border-radius: 14px; }
+  .customize-save, .spaces-dialog .spaces-primary { border-color: transparent !important; background: var(--template-accent) !important; color: var(--template-accent-ink) !important; }
+
+  /* Controls inside cards and inline panels share the same skin. */
+  #dashboard :is(#info-cards-container, .month-calendar-panel) button {
+    min-height: 32px; padding: 5px 11px; border: 1px solid var(--template-border); border-radius: 9px;
+    background: var(--template-surface); color: var(--template-text); font: inherit; font-size: 12px; font-weight: 550; cursor: pointer;
+  }
+  #dashboard :is(#info-cards-container, .month-calendar-panel) button:hover:not(:disabled) { background: var(--template-surface-raised); }
+  #dashboard :is(#info-cards-container, .month-calendar-panel) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    min-height: 34px; padding: 6px 10px; border: 1px solid var(--template-border); border-radius: 9px;
+    background: var(--template-surface); color: var(--template-text); font: inherit; font-size: 13px;
+  }
+  .message-container > * { border-radius: 12px; box-shadow: var(--modern-shadow-lg); }
+
+  /* ---- Context menu ---------------------------------------------------- */
+  .context-menu {
+    padding: 6px;
+    border: 1px solid var(--template-border);
+    border-radius: 14px;
+    background: var(--template-surface);
+    color: var(--template-text);
+    box-shadow: var(--modern-shadow-lg);
+    backdrop-filter: none;
+  }
+  .context-menu :is(.context-menu-item, [role="menuitem"]) { min-height: 34px; padding: 6px 10px; border-radius: 9px; font-size: 13px; color: var(--template-text); }
+  .context-menu :is(.context-menu-item, [role="menuitem"]):is(:hover, :focus-visible) { background: var(--modern-hover); outline: none; }
+  .context-menu :is(.context-menu-separator, [role="separator"]) { margin: 5px 6px; background: var(--template-border); }
+}
+
+/* ---- Narrow screens ---------------------------------------------------- */
+@media (max-width: 1000px) {
+  html:root[data-dashboard-template="clarity"] {
+    #dashboard { --template-column-gap: 24px; --template-nav-width: 172px; }
+    #dashboard > .category-nav { position: static; padding: 0; }
+    #dashboard .template-brand { margin-bottom: 14px; }
+    #dashboard .category-nav-header { display: none; }
+    #dashboard #clock-container { padding-top: 12px; }
+  }
+}
+@media (hover: none) {
+  html:root[data-dashboard-template="clarity"] #dashboard .shortcut-actions { top: -2px; right: -2px; }
+  html:root[data-dashboard-template="clarity"] #dashboard .shortcut-action-btn.more { width: 22px; height: 22px; flex-basis: 22px; opacity: .9; }
+}
+@media (max-width: 760px) {
+  html:root[data-dashboard-template="clarity"] {
+    #dashboard > .category-nav { position: static; padding: 0; }
+    #dashboard .template-brand { margin-bottom: 12px; }
+    #dashboard #category-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
+    #dashboard .category-item { flex: none; width: auto; border-radius: 999px; padding-inline: 12px; }
+    #dashboard #workspace-switcher { grid-column: 1 / -1; grid-row: 1; }
+    #dashboard .settings-nav, #dashboard:has(.clarity-disclosure[open]) .settings-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+    #dashboard #clock-container, #dashboard:has(.clarity-disclosure[open]) #clock-container { grid-row: 3; }
+    #dashboard .template-intro, #dashboard:has(.clarity-disclosure[open]) .template-intro { grid-row: 4; }
+    #dashboard #search-container, #dashboard:has(.clarity-disclosure[open]) #search-container { grid-row: 5; }
+    #dashboard .dashboard-main, #dashboard:has(.clarity-disclosure[open]) .dashboard-main { grid-row: 6; }
+    #dashboard .clarity-disclosure-panel { right: auto; left: 0; }
+    #dashboard .time-display { font-size: clamp(44px, 14vw, 64px); }
+    #dashboard .search-form { grid-template-columns: auto minmax(0, 1fr) auto; }
+    #dashboard .search-form > :is(.search-engine-select, .search-input, .search-submit) { grid-row: 1; grid-column: auto; width: auto; }
+    #dashboard .search-form > :not(.search-engine-select, .search-input, .search-submit) { grid-column: 1 / -1; }
+    #dashboard .search-engine-select { max-width: 104px; }
+    #dashboard .search-submit { padding-inline: 14px; }
+    #dashboard .shortcuts-header .layout-field > span { display: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-dashboard-template="clarity"] :is(#dashboard, .modal-overlay) * { transition: none !important; }
+}
+
+/* Avoid a white flash before scripts set the colour mode on a dark system. */
+@media (prefers-color-scheme: dark) { html:not([data-color-mode="light"]) { background: #0f1012; color-scheme: dark; } }
+
+/* The appearance popover now only holds "Customise" and its status line. */
+html:root[data-dashboard-template="clarity"] #dashboard #dashboard-appearance-disclosure .clarity-disclosure-panel { width: max-content; max-width: min(360px, calc(100vw - 48px)); min-width: 200px; padding: 10px; }
+html:root[data-dashboard-template="clarity"] #dashboard .appearance-controls { flex-direction: column; align-items: stretch; gap: 8px; }
+html:root[data-dashboard-template="clarity"] #dashboard .appearance-status:empty { display: none; }
+html:root[data-dashboard-template="clarity"] #dashboard .appearance-controls .customize-launch { width: 100%; border: 0; text-align: left; background: transparent; }
+html:root[data-dashboard-template="clarity"] #dashboard .appearance-controls .customize-launch:hover { background: var(--modern-hover); }
+
+/* Free placement: the "more" button also waits for hover/focus. */
+@media (hover: hover) and (pointer: fine) {
+  html:root[data-dashboard-template="clarity"] #dashboard #shortcuts-grid.free-layout > .shortcut-item .shortcut-actions { opacity: 0; }
+  html:root[data-dashboard-template="clarity"] #dashboard #shortcuts-grid.free-layout > .shortcut-item:is(:hover, :focus-within) .shortcut-actions,
+  html:root[data-dashboard-template="clarity"] #dashboard #shortcuts-grid.free-layout > .shortcut-item .shortcut-actions:has([aria-expanded="true"]) { opacity: 1; }
+}
+
+/* A user-chosen background: every reading region sits on a rounded opaque
+ * surface so text never depends on the wallpaper's colours. */
+html:root[data-dashboard-template="clarity"][data-custom-background="true"] #dashboard :is(.category-nav, #search-container, #shortcuts-container, #info-cards-container, .dashboard-footer, #clock-container, .template-intro, #workspace-switcher, .settings-nav) {
+  border-radius: 16px;
+  background: var(--template-surface);
+  box-shadow: 0 0 0 10px var(--template-surface);
+  color: var(--template-text);
+}
+html:root[data-dashboard-template="clarity"][data-custom-background="true"] #dashboard #info-cards-container { background: var(--template-page); box-shadow: 0 0 0 10px var(--template-page); }
+html:root[data-dashboard-template="clarity"][data-custom-background="true"] #dashboard #search-container { padding-top: 0; margin-top: 28px; }
+html:root[data-dashboard-template="clarity"][data-custom-background="true"] #dashboard .search-form { border: 0; box-shadow: none; }
+html:root[data-dashboard-template="clarity"][data-custom-background="true"] #dashboard :is(#clock-container, .template-intro) { padding: 8px 20px; margin-top: 24px; }
+html:root[data-dashboard-template="clarity"][data-custom-background="true"] #dashboard .template-intro { margin-top: 18px; }
+html:root[data-dashboard-template="clarity"][data-custom-background="true"] #dashboard #shortcuts-grid.free-layout { background: transparent; }

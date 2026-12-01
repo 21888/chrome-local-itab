@@ -38,6 +38,7 @@ RUNTIME_FILES = (
     "recovery.html", "recovery.css", "recovery.js", "shared/recovery-inspector.js", "shared/recovery-file.js",
     "ai-context.js", "ai-context.css", "shared/ai-context.js", "shared/ai-context-view.js",
     "shared/shortcut-organizer.js", "shared/shortcut-organizer-view.js", "shortcut-organizer.css",
+    "shared/shortcut-groups.js", "shortcut-groups.css", "modern.css", "modern-tokens.css", "options-modern.css",
     "collections.html", "collections.js", "collections.css",
     "shared/local-ai-collections-store.js", "shared/local-ai-collections-controller.js", "shared/local-ai-collections-view.js",
     "prompts.html", "prompts.js", "prompts.css", "prompt-library-entry.css",

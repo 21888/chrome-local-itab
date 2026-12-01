@@ -73,7 +73,9 @@
                 if (!needle && !this.category) return;
                 let catalogMatches = [];
                 if (needle) {
-                    const fields = [link.title, link.url, category].map(fold);
+                    const fields = [link.title, link.url, category,
+                        // Sites inside a group are searchable through their group's tile.
+                        ...(Array.isArray(link.group) ? link.group.flatMap(member => [member?.title, member?.url]).filter(value => typeof value === 'string') : [])].map(fold);
                     const missing = terms.filter(term => !fields.some(value => value.includes(term)));
                     if (missing.length) {
                         const extra = this.getCatalogFields(link.url);

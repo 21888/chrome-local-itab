@@ -11,9 +11,10 @@ const original=manager.cloneDefaultConfig();original.links=[{id:'saved-link',tit
  vm.createContext(introContext);vm.runInContext(intro,introContext);
  for(const id of ['clarity','graphite','folio']){
   introContext.updateTemplateIntro(id);
+  // Only one layout remains: every saved template shows the single current heading.
   const key='template'+id[0].toUpperCase()+id.slice(1);
-  assert.equal(captured['template-heading'],'existing translation: '+key+'Heading');
-  assert.equal(captured['template-description'],'existing translation: '+key+'Intro');
+  assert.equal(captured['template-heading'],'existing translation: templateClarityHeading');
+  assert.equal(captured['template-description'],'existing translation: templateClarityIntro');
   for(const [locale,language] of [['en','en'],['zh_CN','zh']]){
    const messages=JSON.parse(fs.readFileSync('_locales/'+locale+'/messages.json','utf8'));
    assert.equal(registry.get(id).heading[language],messages[key+'Heading'].message);
