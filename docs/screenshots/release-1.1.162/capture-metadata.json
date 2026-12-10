@@ -1,0 +1,50 @@
+{
+  "version": "1.1.162",
+  "source_commit": "cf04880",
+  "browser": "Chrome for Testing (Playwright chromium-1255), headless, fresh isolated profile, macOS",
+  "capture_method": "Unpacked extension loaded from the working tree; page screenshot of newtab.html at a 1440 x 900 viewport, device scale 1. No crop, redraw or retouching.",
+  "data": "Synthetic shortcuts and two shortcut groups seeded into the default workspace. Icons are the built-in letter monograms; no site icons were fetched.",
+  "captured_on": "2026-12-10",
+  "files": [
+    {
+      "filename": "dashboard-light-zh.png",
+      "sha256": "4cdcce8e1b4d9c852e98fd4e1742cf776da5345e14097e93602d78e217f896a7",
+      "size": [
+        1440,
+        900
+      ],
+      "language": "zh-CN",
+      "theme": "light"
+    },
+    {
+      "filename": "group-light-zh.png",
+      "sha256": "03ad11f15ec1bc95fcfd249c2ba46db1f407bd84a4aa5f942997341c4a26ca5b",
+      "size": [
+        1440,
+        900
+      ],
+      "language": "zh-CN",
+      "theme": "light"
+    },
+    {
+      "filename": "dashboard-dark-en.png",
+      "sha256": "712dd4ce750d0c8848e53bf28ac7b5e5938b6e112f2cad56630bb94d4f221d5f",
+      "size": [
+        1440,
+        900
+      ],
+      "language": "en",
+      "theme": "dark"
+    },
+    {
+      "filename": "group-dark-en.png",
+      "sha256": "4f0580d1109661e406ff8a6e47a8b06d86d1af184579c1d8929f05d984ed8afb",
+      "size": [
+        1440,
+        900
+      ],
+      "language": "en",
+      "theme": "dark"
+    }
+  ]
+}

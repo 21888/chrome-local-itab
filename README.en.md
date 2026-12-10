@@ -16,7 +16,30 @@ No build step or Local iTab account is required. The clock, shortcut management,
 
 ## Preview
 
-The Clarity homepage on `master` has been rebuilt with locally bundled Bulma components. The retained 1.1.118 screenshots below are historical references, not the current layout. See the [redesign and static-browser checks](docs/clarity-bulma-redesign-validation.md#follow-up-real-browser-static-preview-and-narrow-date-correction). Those checks use synthetic data and a preview API bridge; they do not establish native-extension upgrade behavior or real-profile persistence. This redesign has not been published to the Chrome Web Store.
+### Current interface · 1.1.162
+
+Captured on 2026-12-10 from the 1.1.162 runtime in an isolated Chrome for Testing profile (1440 × 900, no cropping or retouching). Shortcuts and groups are synthetic examples; icons are the built-in letter monograms.
+
+**Homepage · Chinese, light**: category sidebar, clock, search and the shortcut grid; Docs and Music are shortcut groups.
+
+![1.1.162 Chinese light homepage with categories, search and a shortcut grid that includes groups](docs/screenshots/release-1.1.162/dashboard-light-zh.png)
+
+**Shortcut group · Chinese, light**: click a group to open its sites. Drag shortcuts together to make a group, and drag sites back out.
+
+![1.1.162 Chinese light: the Docs shortcut group opened](docs/screenshots/release-1.1.162/group-light-zh.png)
+
+**Homepage · English, dark**: the interface follows the system light or dark setting.
+
+![1.1.162 English dark homepage](docs/screenshots/release-1.1.162/dashboard-dark-en.png)
+
+**Shortcut group · English, dark**
+
+![1.1.162 English dark: the Docs shortcut group opened](docs/screenshots/release-1.1.162/group-dark-en.png)
+
+[Capture provenance and checksums](docs/screenshots/release-1.1.162/capture-metadata.json)
+
+<details>
+<summary>Earlier workspace, feature and template captures</summary>
 
 ### Historical interface · 1.1.118
 
@@ -40,8 +63,6 @@ Captured on 2026-10-13 from the published 1.1.118 runtime in isolated Linux Chro
 
 [Capture provenance and checksums](docs/screenshots/release-1.1.118/capture-metadata.json) · [Corresponding release](https://github.com/21888/chrome-local-itab/releases/tag/v1.1.118)
 
-<details>
-<summary>Earlier workspace, feature and template captures</summary>
 
 The following retain their original capture versions, provenance and verification scope.
 

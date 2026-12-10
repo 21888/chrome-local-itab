@@ -16,7 +16,30 @@ No requiere compilación ni una cuenta de Local iTab. El reloj, la gestión de a
 
 ## Vista previa
 
-La página de inicio Clarity de `master` se ha rediseñado con componentes Bulma incluidos localmente. Las capturas de 1.1.118 que se conservan a continuación son referencias históricas, no muestran el diseño actual. Consulta el [rediseño y las pruebas estáticas en navegador](docs/clarity-bulma-redesign-validation.md#follow-up-real-browser-static-preview-and-narrow-date-correction). Estas pruebas usan datos sintéticos y un puente de API de vista previa; no verifican la actualización de la extensión nativa ni la persistencia en un perfil real. Este rediseño aún no se ha publicado en Chrome Web Store.
+### Interfaz actual · 1.1.162
+
+Capturas del 2026-12-10 con el paquete 1.1.162 en un perfil aislado de Chrome for Testing (1440 × 900, sin recortes ni retoques). Los accesos y grupos son ejemplos sintéticos; los iconos son las letras integradas.
+
+**Inicio · Chino, tema claro**: barra de categorías, reloj, búsqueda y la cuadrícula de accesos; Docs y Music son grupos de accesos.
+
+![Inicio 1.1.162 en chino y tema claro, con categorías, búsqueda y una cuadrícula con grupos](docs/screenshots/release-1.1.162/dashboard-light-zh.png)
+
+**Grupo de accesos · Chino, tema claro**: haz clic en un grupo para ver sus sitios. Arrastra accesos uno sobre otro para crear un grupo y arrastra sitios para sacarlos.
+
+![1.1.162 en chino y tema claro: el grupo Docs abierto](docs/screenshots/release-1.1.162/group-light-zh.png)
+
+**Inicio · Inglés, tema oscuro**: la interfaz sigue el modo claro u oscuro del sistema.
+
+![Inicio 1.1.162 en inglés y tema oscuro](docs/screenshots/release-1.1.162/dashboard-dark-en.png)
+
+**Grupo de accesos · Inglés, tema oscuro**
+
+![1.1.162 en inglés y tema oscuro: el grupo Docs abierto](docs/screenshots/release-1.1.162/group-dark-en.png)
+
+[Origen de las capturas y sumas de comprobación](docs/screenshots/release-1.1.162/capture-metadata.json)
+
+<details>
+<summary>Capturas anteriores de espacios, funciones y plantillas</summary>
 
 ### Interfaz histórica · 1.1.118
 
@@ -40,8 +63,6 @@ Capturas del 2026-10-13 con el paquete publicado 1.1.118 en Chrome for Testing p
 
 [Origen de las capturas y sumas de comprobación](docs/screenshots/release-1.1.118/capture-metadata.json) · [Versión correspondiente](https://github.com/21888/chrome-local-itab/releases/tag/v1.1.118)
 
-<details>
-<summary>Capturas anteriores de espacios, funciones y plantillas</summary>
 
 Se conservan las versiones, la procedencia y el alcance de las pruebas de cada captura.
 

@@ -16,7 +16,30 @@
 
 ## 界面预览
 
-当前 `master` 中的 Clarity 首页已采用本地 Bulma 组件重新布局。下方保留的 1.1.118 截图仅供历史参考，不代表当前布局。见[改版与静态浏览器验收](docs/clarity-bulma-redesign-validation.md#follow-up-real-browser-static-preview-and-narrow-date-correction)。该验收使用合成数据和预览 API 桥接，不证明原生扩展升级或真实配置持久化；此次改版尚未发布到 Chrome 商店。
+### 当前界面 · 1.1.162
+
+2026-12-10 使用 1.1.162 运行包，在独立的 Chrome for Testing 配置中拍摄（1440 × 900，未裁切或修饰）。快捷方式与分组均为合成示例，图标为内置字母图标。
+
+**首页 · 中文浅色**：分类侧栏、时钟、搜索与快捷方式网格；Docs 和 Music 是快捷方式分组。
+
+![1.1.162 中文浅色首页：分类、搜索与包含分组的快捷方式网格](docs/screenshots/release-1.1.162/dashboard-light-zh.png)
+
+**快捷方式分组 · 中文浅色**：点击分组即可展开其中的网站；把快捷方式拖到一起即可建组，也可把网站拖出来。
+
+![1.1.162 中文浅色：展开的 Docs 快捷方式分组](docs/screenshots/release-1.1.162/group-light-zh.png)
+
+**首页 · 英文深色**：界面跟随系统切换浅色与深色。
+
+![1.1.162 英文深色首页](docs/screenshots/release-1.1.162/dashboard-dark-en.png)
+
+**快捷方式分组 · 英文深色**
+
+![1.1.162 英文深色：展开的 Docs 快捷方式分组](docs/screenshots/release-1.1.162/group-dark-en.png)
+
+[截图来源与文件校验](docs/screenshots/release-1.1.162/capture-metadata.json)
+
+<details>
+<summary>早期工作空间、功能与模版实拍</summary>
 
 ### 历史界面 · 1.1.118
 
@@ -40,8 +63,6 @@
 
 [截图来源与文件校验](docs/screenshots/release-1.1.118/capture-metadata.json) · [对应正式版本](https://github.com/21888/chrome-local-itab/releases/tag/v1.1.118)
 
-<details>
-<summary>早期工作空间、功能与模版实拍</summary>
 
 以下保留各自拍摄时的版本、来源和验收范围。
 
