@@ -87,7 +87,8 @@
         const links = config.links.flatMap(link => {
             if (!link || typeof link !== 'object') fail();
             const category = checked(link.category, LIMITS.id);
-            if (Array.isArray(link.group) && link.group.length) {
+            // An empty group exports nothing (its tile address is a leftover).
+            if (Array.isArray(link.group)) {
                 return link.group.map(member => {
                     if (!member || typeof member !== 'object') fail();
                     return Object.freeze({title: checked(member.title, LIMITS.text), url: checked(member.url, LIMITS.url), category});

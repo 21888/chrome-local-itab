@@ -23,8 +23,10 @@
         return node;
     };
 
+    // An empty `group` array is still a group: dragging its last site out
+    // keeps the tile so sites can be dropped back into it.
     function isGroup(link) {
-        return Boolean(link) && Array.isArray(link.group) && link.group.length > 0;
+        return Boolean(link) && Array.isArray(link.group);
     }
 
     function normalizeUrl(raw) {
@@ -67,6 +69,7 @@
             return;
         }
         slot.classList?.add('is-group-mosaic');
+        slot.classList?.toggle('is-group-empty', link.group.length === 0);
         slot.replaceChildren(...link.group.slice(0, 4).map(member => {
             const mini = el('span', 'shortcut-group-mini');
             renderMemberIcon(component, mini, member, options);
@@ -127,8 +130,14 @@
             renderMemberIcon(component, icon, member, { isCurrent: () => isCurrent() });
             button.append(icon, el('span', 'shortcut-group-member-title', member.title),
                 el('span', 'shortcut-group-member-domain', hostname(member.url)));
+            // Drag a site out of the group onto the main grid.
+            button.draggable = true;
             grid.appendChild(button);
         });
+        if (!link.group.length) {
+            grid.appendChild(el('p', 'shortcut-group-empty-hint',
+                t('shortcutGroupEmptyHint', 'This group is empty. Drag sites onto the group to add them.')));
+        }
 
         const launch = (event, keepOpen) => {
             const button = event.target.closest?.('.shortcut-group-member');
@@ -150,6 +159,29 @@
             if (current < 0) return;
             event.preventDefault();
             buttons[(current + moves[event.key] + buttons.length) % buttons.length].focus();
+        });
+        grid.addEventListener('dragstart', event => {
+            const button = event.target.closest?.('.shortcut-group-member');
+            const slot = Number(button?.dataset.member);
+            if (!button || !isCurrent() || !component.beginGroupMemberDrag?.(index, slot)) { event.preventDefault(); return; }
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', link.group[slot].url);
+            }
+            // Let the grid underneath receive the drop: release this dialog's
+            // inert lock and fade it out. The dragged button must stay in the
+            // document until dragend, so the overlay is removed afterwards.
+            setTimeout(() => {
+                const session = picker;
+                if (session?.overlay !== overlay) return;
+                session.close?.(false);
+                session.close = null;
+                overlay.classList.add('active', 'is-dragging-out');
+            }, 0);
+        });
+        grid.addEventListener('dragend', () => {
+            component.endGroupMemberDrag?.();
+            if (picker?.overlay === overlay) closePicker();
         });
         close.addEventListener('click', closePicker);
         overlay.addEventListener('click', event => { if (event.target === overlay) closePicker(); });
@@ -311,6 +343,7 @@
         category.value = original ? (original.category || 'work') : fallbackCategory;
         const initial = original ? original.group : (seed?.members?.length ? seed.members : [null, null]);
         initial.forEach(member => addRow(session, member));
+        if (!initial.length) addRow(session);
 
         const dismiss = () => { if (!session.saving) closeEditor(); };
         close.addEventListener('click', dismiss);
@@ -358,7 +391,8 @@
                 group.push({ title: rowTitle.value.trim() || hostname(url) || url, url,
                     icon: saved && saved.url === url && typeof saved.icon === 'string' ? saved.icon : DEFAULT_ICON });
             }
-            if (!group.length) return invalid(rows.querySelector('.shortcut-group-row-url'), t('shortcutGroupEmpty', 'Add at least one site to this group.'));
+            // A new group needs a site; an existing group may be saved empty.
+            if (!group.length && !original) return invalid(rows.querySelector('.shortcut-group-row-url'), t('shortcutGroupEmpty', 'Add at least one site to this group.'));
             if (component._isSaving || component._pendingDelete || component._shortcutOrderPending || component._pendingSave) {
                 error.textContent = t('shortcutOrderPending', 'Wait for shortcut order to finish saving, then try again.');
                 return;
@@ -370,7 +404,7 @@
                 return;
             }
             // Keep every existing field (layout identity included) untouched.
-            const record = { ...(original || {}), title: name, url: group[0].url, icon: icon.value.trim() || DEFAULT_ICON,
+            const record = { ...(original || {}), title: name, url: group[0]?.url || original.url, icon: icon.value.trim() || DEFAULT_ICON,
                 category: category.value || 'work', group };
             const previous = component.links.map(link => ({ ...link }));
             const next = previous.map(link => ({ ...link }));
@@ -426,7 +460,127 @@
         return wrap;
     }
 
-    function destroy() { closePicker(); closeEditor(); }
+    // ---- Drag to merge / drag out ------------------------------------------
+    // Pure record transforms used by the grid's drag handlers. They never
+    // mutate their inputs and keep every other field (layoutId included).
 
-    global.LocalItabGroups = { isGroup, monogram, renderIcon, openPicker, openEditor, createTypeSwitch, hasUncommittedWork, closePicker, destroy, DEFAULT_ICON };
+    function groupError(code) {
+        const error = new Error(code);
+        error.code = code;
+        return error;
+    }
+
+    // A plain shortcut as a group member. Only http(s) sites can join a group.
+    function toMember(link) {
+        const url = normalizeUrl(link?.url);
+        if (!url) return null;
+        const title = String(link.title || '').trim() || hostname(url) || url;
+        return { title, url, icon: typeof link.icon === 'string' && link.icon ? link.icon : DEFAULT_ICON };
+    }
+
+    function membersOf(link) {
+        if (isGroup(link)) return link.group.map(member => ({ ...member }));
+        const member = toMember(link);
+        if (!member) throw groupError('GROUP_MEMBER_UNSUPPORTED');
+        return [member];
+    }
+
+    // Drop `source` onto `target`: a site becomes a new group with both, a
+    // group receives the source's site(s) at its end. Groups never nest.
+    function mergeRecords(target, source, newTitle) {
+        if (!target || !source || target === source) throw groupError('GROUP_MERGE_INVALID');
+        const added = membersOf(source);
+        if (isGroup(target)) {
+            const group = [...target.group.map(member => ({ ...member })), ...added];
+            if (group.length > MAX_MEMBERS) throw groupError('GROUP_FULL');
+            // The record's own url mirrors its first member; an empty group
+            // keeps its last address until a site arrives.
+            return { ...target, url: group[0]?.url || target.url, group };
+        }
+        const group = [...membersOf(target), ...added];
+        if (group.length > MAX_MEMBERS) throw groupError('GROUP_FULL');
+        return { ...target, title: newTitle || t('shortcutGroupDefaultName', 'New group'), url: group[0].url,
+            icon: DEFAULT_ICON, category: target.category || 'work', group };
+    }
+
+    // Take one member out of a group. The group stays, even when emptied.
+    function extractMember(groupRecord, memberIndex) {
+        if (!isGroup(groupRecord) || !Number.isInteger(memberIndex) || !groupRecord.group[memberIndex]) throw groupError('GROUP_MERGE_INVALID');
+        const member = groupRecord.group[memberIndex];
+        const group = groupRecord.group.filter((_, slot) => slot !== memberIndex).map(item => ({ ...item }));
+        return {
+            group: { ...groupRecord, url: group[0]?.url || groupRecord.url, group },
+            record: { title: member.title, url: member.url, icon: member.icon || DEFAULT_ICON, category: groupRecord.category || 'work' }
+        };
+    }
+
+    function errorText(error) {
+        if (error?.code === 'GROUP_FULL') return t('shortcutGroupFull', 'A group can hold at most 200 sites.');
+        if (error?.code === 'GROUP_MEMBER_UNSUPPORTED') return t('shortcutGroupUnsupported', 'Only web addresses (http or https) can be put in a group.');
+        return t('contextTargetChanged', 'This item changed. Reopen the action and try again.');
+    }
+
+    // "Merge into a group?" after dropping on a site or another group.
+    // Resolves 'merge', 'move' (No: keep today's reorder) or null (dismissed).
+    let mergeDialog = null;
+
+    function closeMergeDialog(result = null) {
+        const session = mergeDialog;
+        if (!session) return;
+        mergeDialog = null;
+        session.close?.();
+        session.overlay.remove();
+        session.resolve(result);
+    }
+
+    function confirmMerge(source, target) {
+        closeMergeDialog();
+        if (!global.LocalItabDialog) return Promise.resolve('move');
+        const both = isGroup(source) && isGroup(target);
+        const overlay = el('div', 'modal-overlay shortcut-group-overlay');
+        overlay.id = 'shortcut-group-merge';
+        overlay.setAttribute('aria-hidden', 'true');
+        const dialog = el('div', 'modal confirm-dialog shortcut-group-merge');
+        dialog.setAttribute('role', 'alertdialog');
+        dialog.setAttribute('aria-modal', 'true');
+        dialog.setAttribute('aria-labelledby', 'shortcut-group-merge-title');
+        dialog.setAttribute('aria-describedby', 'shortcut-group-merge-message');
+        const header = el('div', 'modal-header');
+        const heading = el('h3', 'modal-title', both ? t('shortcutGroupMergeGroupsTitle', 'Merge groups?') : t('shortcutGroupMergeTitle', 'Merge into a group?'));
+        heading.id = 'shortcut-group-merge-title';
+        const close = el('button', 'modal-close', '×');
+        close.type = 'button';
+        close.setAttribute('aria-label', t('cancel', 'Cancel'));
+        header.append(heading, close);
+        const message = el('div', 'confirm-message', both
+            ? t('shortcutGroupMergeGroupsMessage', `Move every site in "${source.title}" into "${target.title}"? "${source.title}" will be removed.`, [source.title, target.title])
+            : t('shortcutGroupMergeMessage', `Put "${source.title}" and "${target.title}" together in a new group?`, [source.title, target.title]));
+        message.id = 'shortcut-group-merge-message';
+        const actions = el('div', 'modal-actions');
+        const no = el('button', 'modal-btn secondary', t('shortcutGroupMergeNo', 'No, just move it'));
+        no.type = 'button';
+        no.dataset.choice = 'move';
+        const yes = el('button', 'modal-btn primary', t('shortcutGroupMergeYes', 'Yes, merge'));
+        yes.type = 'button';
+        yes.dataset.choice = 'merge';
+        actions.append(no, yes);
+        dialog.append(header, message, actions);
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+        return new Promise(resolve => {
+            const session = { overlay, resolve, close: null };
+            mergeDialog = session;
+            const finish = result => { if (mergeDialog === session) closeMergeDialog(result); };
+            close.addEventListener('click', () => finish(null));
+            no.addEventListener('click', () => finish('move'));
+            yes.addEventListener('click', () => finish('merge'));
+            overlay.addEventListener('click', event => { if (event.target === overlay) finish(null); });
+            session.close = global.LocalItabDialog.open(overlay, yes, () => finish(null));
+        });
+    }
+
+    function destroy() { closePicker(); closeEditor(); closeMergeDialog(); }
+
+    global.LocalItabGroups = { isGroup, monogram, renderIcon, openPicker, openEditor, createTypeSwitch, hasUncommittedWork, closePicker, destroy, DEFAULT_ICON,
+        toMember, mergeRecords, extractMember, errorText, confirmMerge, closeMergeDialog, MAX_MEMBERS };
 })(typeof window !== 'undefined' ? window : globalThis);

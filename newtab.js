@@ -4261,6 +4261,161 @@ class ShortcutsComponent {
         return succeeded;
     }
 
+    // ---- Shortcut groups: drag to merge, drag out -------------------------
+    // Same gates as a grid drag. Free layout keeps its own pointer drag.
+    shortcutDragBlocked() {
+        return Boolean(this._templatePreview || this._shortcutUndoPending || this._pendingDelete || this._shortcutOrderPending ||
+            this.layoutController?.modePending || !this.layout.autoArrange);
+    }
+
+    canChangeShortcutStructure() {
+        return !this.shortcutDragBlocked() && !this._shortcutWritesPending && !this._isSaving;
+    }
+
+    // A site dragged out of an open group picker. Remember the exact record
+    // and member so a list refreshed mid-drag never moves a different site.
+    beginGroupMemberDrag(groupIndex, memberIndex) {
+        const link = this.links[groupIndex];
+        if (this.shortcutDragBlocked() || !window.LocalItabGroups?.isGroup(link) || !link.group[memberIndex]) return false;
+        this.draggedIndex = null;
+        this._groupMemberDrag = { groupIndex, memberIndex, link, member: link.group[memberIndex] };
+        this.refreshShortcutUndo();
+        return true;
+    }
+
+    endGroupMemberDrag() {
+        this._groupMemberDrag = null;
+        this.cleanupDragState();
+    }
+
+    async dropShortcutOnShortcut(from, to) {
+        const groups = window.LocalItabGroups;
+        const source = this.links[from], target = this.links[to];
+        if (!groups || !source || !target) return this.moveShortcutToIndex(from, to);
+        const sourceIsGroup = groups.isGroup(source), targetIsGroup = groups.isGroup(target);
+        // Groups never nest: a group dropped on a site only moves.
+        if (sourceIsGroup && !targetIsGroup) return this.moveShortcutToIndex(from, to);
+        // A site dropped on a group goes straight into it.
+        if (!sourceIsGroup && targetIsGroup) return this.mergeShortcuts(from, to);
+        // Site on site, or group on group: ask first. "No" keeps today's move.
+        const choice = await groups.confirmMerge(source, target);
+        if (!choice) return false;
+        if (this.links[from] !== source || this.links[to] !== target) {
+            showErrorMessage(window.i18n?.t('contextTargetChanged') || 'This item changed. Reopen the action and try again.');
+            return false;
+        }
+        return choice === 'merge' ? this.mergeShortcuts(from, to) : this.moveShortcutToIndex(from, to);
+    }
+
+    async mergeShortcuts(from, into) {
+        const groups = window.LocalItabGroups;
+        if (!groups || !Number.isInteger(from) || !Number.isInteger(into) || from === into ||
+            !this.links[from] || !this.links[into] || !this.canChangeShortcutStructure()) return false;
+        const previous = this.links.map(link => ({ ...link }));
+        let record;
+        try {
+            record = groups.mergeRecords(previous[into], previous[from]);
+        } catch (error) {
+            showErrorMessage(groups.errorText(error));
+            return false;
+        }
+        const next = previous.map(link => ({ ...link }));
+        next[into] = record;
+        next.splice(from, 1);
+        const remap = slot => slot === from ? -1 : slot > from ? slot - 1 : slot;
+        return this.commitShortcutStructure(next, previous, { type: 'merge', from, into }, remap, remap(into));
+    }
+
+    // Insert one member of the group at `groupIndex` as a plain site at `to`
+    // (an index in the current list; `links.length` appends).
+    async extractGroupMember(groupIndex, memberIndex, to) {
+        const groups = window.LocalItabGroups;
+        if (!groups || !Number.isInteger(to) || to < 0 || to > this.links.length ||
+            !groups.isGroup(this.links[groupIndex]) || !this.canChangeShortcutStructure()) return false;
+        const previous = this.links.map(link => ({ ...link }));
+        let parts;
+        try {
+            parts = groups.extractMember(previous[groupIndex], memberIndex);
+        } catch (error) {
+            showErrorMessage(groups.errorText(error));
+            return false;
+        }
+        const next = previous.map(link => ({ ...link }));
+        next[groupIndex] = parts.group;
+        next.splice(to, 0, parts.record);
+        const remap = slot => slot >= to ? slot + 1 : slot;
+        return this.commitShortcutStructure(next, previous, { type: 'extract', index: groupIndex, to }, remap, to);
+    }
+
+    async dropGroupMember(drag, dropTarget) {
+        const groups = window.LocalItabGroups;
+        groups?.closePicker();
+        if (!groups || this.links[drag.groupIndex] !== drag.link || drag.link.group[drag.memberIndex] !== drag.member) {
+            showErrorMessage(window.i18n?.t('contextTargetChanged') || 'This item changed. Reopen the action and try again.');
+            return false;
+        }
+        const targetIndex = dropTarget ? Number(dropTarget.dataset.index) : this.links.length;
+        // Dropped back on its own group: nothing to do.
+        if (targetIndex === drag.groupIndex) return false;
+        if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > this.links.length) return false;
+        // Dropped on another group: it moves into that group, like any site.
+        if (groups.isGroup(this.links[targetIndex])) return this.transferGroupMember(drag.groupIndex, drag.memberIndex, targetIndex);
+        return this.extractGroupMember(drag.groupIndex, drag.memberIndex, targetIndex);
+    }
+    async transferGroupMember(groupIndex, memberIndex, into) {
+        const groups = window.LocalItabGroups;
+        if (!groups || groupIndex === into || !groups.isGroup(this.links[groupIndex]) || !groups.isGroup(this.links[into]) ||
+            !this.canChangeShortcutStructure()) return false;
+        const previous = this.links.map(link => ({ ...link }));
+        const next = previous.map(link => ({ ...link }));
+        try {
+            const parts = groups.extractMember(previous[groupIndex], memberIndex);
+            next[groupIndex] = parts.group;
+            next[into] = groups.mergeRecords(previous[into], parts.record);
+        } catch (error) {
+            showErrorMessage(groups.errorText(error));
+            return false;
+        }
+        return this.commitShortcutStructure(next, previous, { type: 'transfer', from: groupIndex, into }, slot => slot, into);
+    }
+
+    // One verified write for a structural change (merge / extract), with the
+    // same ordering lock, conflict recovery and focus handling as a reorder.
+    async commitShortcutStructure(next, previous, operation, remap, focusIndex) {
+        this._shortcutOrderPending = true;
+        this.refreshShortcutUndo();
+        let succeeded = false;
+        try {
+            const saved = await this.saveShortcutLinks(next, previous, operation);
+            if (!saved) throw new Error('Storage write returned false');
+            if (!saved.links) this.links = next;
+            succeeded = true;
+            if (this.modal?.classList.contains('active')) {
+                if (this.currentEditIndex >= 0) {
+                    const moved = remap(this.currentEditIndex);
+                    // The edited site was merged away: keep the draft visible
+                    // but never retarget it to a different record.
+                    if (moved < 0) this._hasShortcutConflict = true;
+                    else this.currentEditIndex = moved;
+                }
+                if (Number.isInteger(this._modalFocusOrigin?.index)) {
+                    const moved = remap(this._modalFocusOrigin.index);
+                    this._modalFocusOrigin = moved < 0 ? null : { ...this._modalFocusOrigin, index: moved };
+                }
+            }
+        } catch (error) {
+            const message = this.recoverShortcutWrite(error, previous);
+            showErrorMessage(message || window.i18n?.t('shortcutGroupSaveFailed') || 'Could not save the group. Please try again.');
+        } finally {
+            this._shortcutOrderPending = false;
+            this.setSavingState(Boolean(this._pendingSave));
+            const focus = this.captureGridFocus();
+            const moved = Number.isInteger(focus?.index) ? remap(focus.index) : -1;
+            this.updateGrid(succeeded ? (moved >= 0 ? { ...focus, index: moved } : null) : null);
+        }
+        return succeeded;
+    }
+
     shortcutUndoText(key, fallback) {
         const value = window.i18n?.t(key);
         return value && value !== key ? value : fallback;
@@ -5940,8 +6095,7 @@ class ShortcutsComponent {
      * Handle drag start
      */
     handleDragStart(e) {
-        if (this._templatePreview) { e.preventDefault(); return; }
-        if (this._shortcutUndoPending || this._pendingDelete || this._shortcutOrderPending || this.layoutController?.modePending || !this.layout.autoArrange) {
+        if (this.shortcutDragBlocked()) {
             e.preventDefault();
             return;
         }
@@ -6011,12 +6165,22 @@ class ShortcutsComponent {
         if (this._templatePreview) { e.preventDefault(); return; }
         e.preventDefault();
         
-        const draggedIndex = this._shortcutUndoPending || this._pendingDelete || this._shortcutOrderPending || this.layoutController?.modePending || !this.layout.autoArrange ? null : this.draggedIndex;
+        const blocked = this.shortcutDragBlocked();
+        const draggedIndex = blocked ? null : this.draggedIndex;
+        const groupDrag = this._groupMemberDrag;
+        this._groupMemberDrag = null;
         // 获取鼠标指针正下方的目标卡片
         const dropTarget = e.target.closest('.shortcut-item:not(.add-shortcut)');
         
         // 清理拖动过程中的所有视觉样式 (如高亮框)
         this.cleanupDragState();
+
+        // A site dragged out of a group lands before the tile it was dropped
+        // on, or at the end when dropped on empty grid space.
+        if (groupDrag) {
+            if (blocked) { window.LocalItabGroups?.closePicker(); return false; }
+            return this.dropGroupMember(groupDrag, dropTarget);
+        }
         
         // 检查拖动操作是否有效 (有拖动起点，且落点是一个有效的卡片)
         if (draggedIndex === undefined || draggedIndex === null || !dropTarget) {
@@ -6033,7 +6197,7 @@ class ShortcutsComponent {
         }
         
         try {
-            return await this.moveShortcutToIndex(draggedIndex, dropIndex);
+            return await this.dropShortcutOnShortcut(draggedIndex, dropIndex);
         } finally {
             this.draggedIndex = null;
         }

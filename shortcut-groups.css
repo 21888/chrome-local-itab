@@ -242,3 +242,31 @@
 :root[data-dashboard-template="clarity"] #dashboard .shortcuts-header .layout-field > span { color: var(--template-muted, var(--text-secondary)); }
 :root[data-dashboard-template="clarity"] #dashboard .shortcuts-header .layout-field select { border-color: transparent; background-color: transparent; }
 :root[data-dashboard-template="clarity"] #dashboard .shortcuts-header .layout-field select:is(:hover, :focus-visible) { background-color: var(--glass-bg-hover); }
+
+/* ---- Drag to merge / drag out ---- */
+/* An emptied group keeps its tile, shown as an empty dashed folder. */
+.shortcut-icon.is-group-mosaic.is-group-empty {
+  border: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent) !important;
+  background: color-mix(in srgb, currentColor 6%, transparent) !important;
+}
+/* A site dragged over a group drops into it. */
+.shortcut-item.shortcut-group.drag-over .shortcut-icon {
+  box-shadow: 0 0 0 3px var(--template-accent, #1d2026);
+  transform: scale(1.06);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.shortcut-group-member[draggable="true"] { cursor: grab; }
+/* While a site is dragged out, the picker steps aside for the grid. */
+.shortcut-group-overlay.is-dragging-out {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity .12s ease;
+}
+.shortcut-group-empty-hint {
+  grid-column: 1 / -1;
+  margin: 18px 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--template-muted, var(--text-secondary));
+}
+:root .modal-overlay .modal.shortcut-group-merge { max-width: 420px; width: min(420px, calc(100vw - 32px)); }

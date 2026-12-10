@@ -41,7 +41,7 @@ test('a complete stored configuration containing a group validates without rewri
 
 test('malformed groups are rejected instead of silently losing sites', () => {
     const broken = [
-        [], 'x', [null], [{ title: 'A', url: 'javascript:alert(1)', icon: '🌐' }],
+        'x', [null], [{ title: 'A', url: 'javascript:alert(1)', icon: '🌐' }],
         [{ title: '', url: 'https://example.com/', icon: '🌐' }],
         [{ title: 'A', url: 'https://example.com/', icon: '🌐', extra: 1 }],
         [{ title: 'A', url: 'https://example.com/' }]
@@ -51,6 +51,15 @@ test('malformed groups are rejected instead of silently losing sites', () => {
     }
     // Saved members are never re-spelled on read.
     assert.throws(() => codec.validateStoredLinksConfig([{ ...group(), group: [{ title: 'A', url: 'example.com', icon: '🌐' }] }]));
+});
+
+test('an empty group is valid: dragging out its last site keeps the group', () => {
+    const empty = { ...group(), group: [] };
+    assert.deepEqual(codec.validateStoredLinksConfig(clone([empty])), [empty]);
+    const Export = require('../shared/bookmark-export.js');
+    const categories = [{ id: 'work', name: 'Work' }];
+    // Its leftover tile address is not exported as a site.
+    assert.equal(Export.prepare({ links: [empty], categories }).siteCount, 0);
 });
 
 test('bookmark export writes every site inside a group and leaves plain shortcuts unchanged', () => {

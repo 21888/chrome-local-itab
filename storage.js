@@ -919,12 +919,21 @@ class StorageManager {
         else if (operation.type === 'edit' && validIndex(operation.index)) { /* Same record. */ }
         else if (operation.type === 'delete' && validIndex(operation.index)) sources.splice(operation.index, 1);
         else if (operation.type === 'reorder' && validIndex(operation.from) && validIndex(operation.to)) sources.splice(operation.to, 0, sources.splice(operation.from, 1)[0]);
+        // Shortcut groups: `merge` removes `from` and may change only `into`;
+        // `extract` may change only the group at `index` and inserts one new
+        // record at `to` (a site dragged out of that group).
+        else if (operation.type === 'merge' && validIndex(operation.from) && validIndex(operation.into) && operation.from !== operation.into) sources.splice(operation.from, 1);
+        else if (operation.type === 'extract' && validIndex(operation.index) && Number.isInteger(operation.to) && operation.to >= 0 && operation.to <= previous.length) sources.splice(operation.to, 0, null);
+        // `transfer` moves a site between two groups: only `from` and `into` change.
+        else if (operation.type === 'transfer' && validIndex(operation.from) && validIndex(operation.into) && operation.from !== operation.into) { /* Same records. */ }
         else LayoutIdentity.invalid('Invalid shortcut operation.');
         if (sources.length !== next.length) LayoutIdentity.invalid('Shortcut operation no longer matches its baseline.');
+        const edited = new Set(operation.type === 'edit' || operation.type === 'extract' ? [operation.index] :
+            operation.type === 'merge' ? [operation.into] : operation.type === 'transfer' ? [operation.from, operation.into] : []);
         sources.forEach((source, index) => {
             if (source === null) { if (next[index].layoutId) LayoutIdentity.invalid('A new shortcut cannot reuse a layout ID.'); return; }
             if (previous[source].layoutId !== next[index].layoutId) LayoutIdentity.invalid('A shortcut edit cannot strip or replace its layout ID.');
-            if (!(operation.type === 'edit' && index === operation.index) && JSON.stringify(previous[source]) !== JSON.stringify(next[index])) LayoutIdentity.invalid('Shortcut operation changed an unrelated record.');
+            if (!edited.has(source) && JSON.stringify(previous[source]) !== JSON.stringify(next[index])) LayoutIdentity.invalid('Shortcut operation changed an unrelated record.');
         });
     }
 

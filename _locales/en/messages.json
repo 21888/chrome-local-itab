@@ -8633,6 +8633,39 @@
   "shortcutGroupCount": {
     "message": "$1 sites"
   },
+  "shortcutGroupDefaultName": {
+    "message": "New group"
+  },
+  "shortcutGroupEmptyHint": {
+    "message": "This group is empty. Drag sites onto the group to add them."
+  },
+  "shortcutGroupFull": {
+    "message": "A group can hold at most 200 sites."
+  },
+  "shortcutGroupUnsupported": {
+    "message": "Only web addresses (http or https) can be put in a group."
+  },
+  "shortcutGroupMergeTitle": {
+    "message": "Merge into a group?"
+  },
+  "shortcutGroupMergeGroupsTitle": {
+    "message": "Merge groups?"
+  },
+  "shortcutGroupMergeMessage": {
+    "message": "Put \"$1\" and \"$2\" together in a new group?"
+  },
+  "shortcutGroupMergeGroupsMessage": {
+    "message": "Move every site in \"$1\" into \"$2\"? \"$1\" will be removed."
+  },
+  "shortcutGroupMergeYes": {
+    "message": "Yes, merge"
+  },
+  "shortcutGroupMergeNo": {
+    "message": "No, just move it"
+  },
+  "shortcutGroupSaveFailed": {
+    "message": "Could not save the group. Please try again."
+  },
   "shortcutGroupEdit": {
     "message": "Edit group"
   },

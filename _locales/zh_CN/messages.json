@@ -8633,6 +8633,39 @@
   "shortcutGroupCount": {
     "message": "$1 个网站"
   },
+  "shortcutGroupDefaultName": {
+    "message": "新建组"
+  },
+  "shortcutGroupEmptyHint": {
+    "message": "这个组是空的。把网站拖到组上即可加入。"
+  },
+  "shortcutGroupFull": {
+    "message": "一个组最多容纳 200 个网站。"
+  },
+  "shortcutGroupUnsupported": {
+    "message": "只有网页地址（http 或 https）可以放进组。"
+  },
+  "shortcutGroupMergeTitle": {
+    "message": "是否合并成组？"
+  },
+  "shortcutGroupMergeGroupsTitle": {
+    "message": "是否合并这两个组？"
+  },
+  "shortcutGroupMergeMessage": {
+    "message": "把“$1”和“$2”合并成一个新组？"
+  },
+  "shortcutGroupMergeGroupsMessage": {
+    "message": "把“$1”里的所有网站移到“$2”？“$1”将被移除。"
+  },
+  "shortcutGroupMergeYes": {
+    "message": "是，合并"
+  },
+  "shortcutGroupMergeNo": {
+    "message": "否，只换位置"
+  },
+  "shortcutGroupSaveFailed": {
+    "message": "无法保存这个组，请重试。"
+  },
   "shortcutGroupEdit": {
     "message": "编辑组"
   },

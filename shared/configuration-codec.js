@@ -663,7 +663,9 @@ class ConfigurationValidator {
      */
     validateLinkGroup(value, storedURLs = false) {
         const fail = () => { throw this.storedConfigurationError('Stored shortcut group is invalid.'); };
-        if (!Array.isArray(value) || value.length < 1 || value.length > 200) fail();
+        // An empty group is valid: the last site can be dragged out and the
+        // group stays, ready to receive sites again.
+        if (!Array.isArray(value) || value.length > 200) fail();
         return value.map(member => {
             if (!member || typeof member !== 'object' || Array.isArray(member)) fail();
             if (Object.keys(member).some(key => !['title', 'url', 'icon'].includes(key))) fail();
