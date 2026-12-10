@@ -344,8 +344,9 @@ html:root[data-dashboard-template="clarity"] {
     box-shadow: 0 0 0 1px rgb(15 18 25 / 6%), 0 1px 2px rgb(15 18 25 / 6%), 0 6px 14px rgb(15 18 25 / 7%);
     transition: transform 200ms var(--modern-ease), box-shadow 200ms var(--modern-ease);
   }
-  #dashboard .shortcut-icon:has(img) { padding: 18%; box-sizing: border-box; }
-  #dashboard .shortcut-icon.is-group-mosaic { padding: 13%; }
+  /* Percentage padding resolves against the tile, not the icon, so size it from the icon. */
+  #dashboard .shortcut-icon:has(img) { padding: calc(var(--shortcut-icon-size, 56px) * .18); box-sizing: border-box; }
+  #dashboard .shortcut-icon.is-group-mosaic { padding: calc(var(--shortcut-icon-size, 56px) * .13); }
   #dashboard .shortcut-icon.is-group-mosaic .shortcut-group-mini { border-radius: 30%; }
   #dashboard .shortcut-item:not(.add-shortcut):is(:hover, :focus-within) .shortcut-icon {
     transform: translateY(-2px) scale(1.04);
@@ -518,7 +519,7 @@ html:root[data-dashboard-template="clarity"] {
   .shortcut-group-member { border-radius: 16px; }
   .shortcut-group-member:hover { background: var(--modern-hover); }
   .shortcut-group-member .shortcut-icon { border: 0; border-radius: 27%; background: var(--modern-icon-bg); box-shadow: 0 0 0 1px rgb(15 18 25 / 6%), 0 4px 10px rgb(15 18 25 / 8%); }
-  .shortcut-group-member .shortcut-icon:has(img) { padding: 18%; box-sizing: border-box; }
+  .shortcut-group-member .shortcut-icon:has(img) { padding: calc(var(--shortcut-icon-size, 56px) * .18); box-sizing: border-box; }
   .shortcut-group-member .shortcut-icon[data-monogram]:not(:has(img)) { --monogram-ink: #fff; background: linear-gradient(160deg, hsl(var(--monogram-hue) 62% 58%), hsl(var(--monogram-hue) 58% 46%)) !important; }
   .shortcut-group-row-remove, .shortcut-group-add-row { border-radius: 10px; }
   .shortcut-group-row-remove { width: 40px; height: 40px; }
