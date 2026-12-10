@@ -955,6 +955,12 @@
   "iconFetchFailed": {
     "message": "Could not fetch the icon. Please try again."
   },
+  "iconNotFound": {
+    "message": "No icon was found on this site."
+  },
+  "iconSitePermissionDenied": {
+    "message": "Site access was not granted, so the icon cannot be fetched."
+  },
   "documentLanguage": {
     "message": "en",
     "description": "HTML document language for this translation catalog; do not translate the language code."
@@ -1686,6 +1692,9 @@
   "shortcutCategoryUnlisted": {
     "message": "Not in category list"
   },
+  "autoFetch": {
+    "message": "Auto-fetch"
+  },
   "autoFetchIcon": {
     "message": "Auto-fetch website icon"
   },
@@ -2230,7 +2239,7 @@
     "message": "Online favicon fetching"
   },
   "onlineFaviconsDesc": {
-    "message": "Allows requests to https://www.google.com/s2/favicons for shortcut icons."
+    "message": "Fetch shortcut icons in the background: sites you have granted access to are asked directly, others via https://www.google.com/s2/favicons. The auto-fetch button in the shortcut editor always asks the site itself."
   },
   "onlineFaviconsPermissionMissing": {
     "message": "Permission is not granted on this device, so this synced setting is not active here."
@@ -2392,7 +2401,7 @@
     "message": "Local-only assets"
   },
   "iconHint": {
-    "message": "Enter an emoji, text, or click the button to auto-fetch the website icon"
+    "message": "Enter an emoji, text or image URL, or click Auto-fetch to get the website icon"
   },
   "urlRequiredFirst": {
     "message": "Please enter a URL first"

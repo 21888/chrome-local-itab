@@ -59,6 +59,26 @@ function hasOptionalOriginPermission(origin) {
     });
 }
 
+// Must be invoked synchronously from a user gesture (Chrome shows the prompt).
+function requestSiteOriginPermission(origins) {
+    return new Promise(resolve => {
+        if (typeof chrome === 'undefined' || !chrome.permissions?.request) {
+            resolve(false);
+            return;
+        }
+        try {
+            chrome.permissions.request({ origins }, granted => {
+                const error = chrome.runtime?.lastError;
+                if (error) console.warn('Site permission request failed:', error.message);
+                resolve(granted === true);
+            });
+        } catch (error) {
+            console.warn('Site permission request failed:', error);
+            resolve(false);
+        }
+    });
+}
+
 async function getEffectivePrivacyConfig(privacyConfig = {}) {
     const wantsFavicons = privacyConfig.onlineFavicons === true;
 
@@ -4665,14 +4685,7 @@ class ShortcutsComponent {
                             <label class="form-label" for="shortcut-icon">${(window.i18n && i18n.t('icon')) || 'Icon'}</label>
                             <div class="icon-input-group">
                                 <input type="text" class="form-input" id="shortcut-icon" placeholder="🌐 or emoji/text" >
-                                <button type="button" class="icon-fetch-btn" id="fetch-icon-btn" title="${(window.i18n && i18n.t('autoFetchIcon')) || 'Auto-fetch website icon'}">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M21 12c0 1-1 1-1 1s-1 0-1-1 1-1 1-1 1 0 1 1z"/>
-                                        <path d="M16 12c0 1-1 1-1 1s-1 0-1-1 1-1 1-1 1 0 1 1z"/>
-                                        <path d="M11 12c0 1-1 1-1 1s-1 0-1-1 1-1 1-1 1 0 1 1z"/>
-                                        <path d="M6 12c0 1-1 1-1 1s-1 0-1-1 1-1 1-1 1 0 1 1z"/>
-                                    </svg>
-                                </button>
+                                <button type="button" class="icon-fetch-btn icon-fetch-btn--text" id="fetch-icon-btn" title="${(window.i18n && i18n.t('autoFetchIcon')) || 'Auto-fetch website icon'}">${(window.i18n && i18n.t('autoFetch')) || 'Auto-fetch'}</button>
                                 <button type="button" class="icon-fetch-btn" id="refresh-icon-btn" title="${(window.i18n && i18n.t('refreshIcon')) || 'Refresh icon from site'}" style="margin-left: 6px;">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M23 4v6h-6"/>
@@ -6222,10 +6235,6 @@ class ShortcutsComponent {
             this.showFormError('url', (window.i18n && i18n.t('urlRequiredFirst')) || 'Please enter a URL first');
             return;
         }
-        if (!isOnlineFaviconsEnabled()) {
-            this.showFormError('url', (window.i18n && i18n.t('onlineFaviconsDisabled')) || 'Enable online icon fetching in Settings > Privacy first.');
-            return;
-        }
         let validUrl;
         try {
             validUrl = new URL(normalizeHttpUrl(url));
@@ -6245,22 +6254,37 @@ class ShortcutsComponent {
         this._iconRequest = request;
         const ownsDraft = () => this._iconRequest === request && this.modal === modal &&
             this._modalSession === session && modal.classList.contains('active') &&
-            urlInput.value === originalUrl && iconInput.value === originalIcon && isOnlineFaviconsEnabled();
+            urlInput.value === originalUrl && iconInput.value === originalIcon;
         fetchBtn.disabled = true;
-        fetchBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>`;
-        fetchBtn.style.animation = 'spin 1s linear infinite';
+        fetchBtn.innerHTML = `<svg class="icon-fetch-spinner" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>`;
         try {
-            // Use Google S2 only after the user explicitly enables online favicons.
-            const faviconUrl = `https://www.google.com/s2/favicons?domain=${validUrl.hostname}&sz=64`;
-            const s2DataUrl = await this.fetchFaviconAsDataUrl(faviconUrl);
+            // Ask the site itself (works for LAN hosts); no third-party favicon service.
+            // The same page request also yields its title for an empty Title field.
+            // An image address typed/pasted into the Icon field is fetched as-is.
+            let pageTitle = '';
+            const typedIcon = originalIcon.trim();
+            const iconUrl = /^https?:\/\//i.test(typedIcon) && !typedIcon.includes('google.com/s2/favicons') ? typedIcon : '';
+            const dataUrl = await this.fetchFaviconAsDataUrl(validUrl.href, title => { pageTitle = title; }, iconUrl);
             if (ownsDraft()) {
-                iconInput.value = s2DataUrl || faviconUrl;
-                this.updateShortcutPreview();
+                const titleInput = modal.querySelector('#shortcut-title');
+                if (pageTitle && titleInput && !titleInput.value.trim()) {
+                    titleInput.value = pageTitle;
+                    this.updateShortcutPreview();
+                }
+                if (dataUrl) {
+                    iconInput.value = dataUrl;
+                    this.updateShortcutPreview();
+                } else {
+                    this.showFormError('url', window.i18n?.t('iconNotFound') || 'No icon was found on this site.');
+                }
             }
         } catch (error) {
             // A stale rejection belongs to its dismissed/changed draft too.
             if (ownsDraft()) {
-                this.showFormError('url', window.i18n?.t('iconFetchFailed') || 'Could not fetch the icon. Please try again.');
+                const denied = error?.code === 'SITE_PERMISSION_DENIED';
+                this.showFormError('url', denied
+                    ? (window.i18n?.t('iconSitePermissionDenied') || 'Site access was not granted, so the icon cannot be fetched.')
+                    : (window.i18n?.t('iconFetchFailed') || 'Could not fetch the icon. Please try again.'));
             }
         } finally {
             // Older requests must not clear a newer request's loading state.
@@ -6269,28 +6293,34 @@ class ShortcutsComponent {
     }
 
     /**
-     * Fetch favicon and convert to data URL
+     * Request access to the site (called from the click, so Chrome can prompt),
+     * then read its icon directly and return it as a PNG data URL (or null).
+     * The page title, when present, is reported through onTitle.
      */
-    async fetchFaviconAsDataUrl(faviconUrl) {
-        try {
-            const response = await fetch(faviconUrl);
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
-            const blob = await response.blob();
-
-            // Convert blob to data URL
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(blob);
-            });
-        } catch (error) {
-            console.error('Error fetching favicon:', error);
-            return null;
+    async fetchFaviconAsDataUrl(pageUrl, onTitle, iconUrl = '') {
+        const cache = window.faviconCache;
+        if (!cache?.fetchSiteInfo) return null;
+        const origins = cache.sitePermissionOrigins(pageUrl);
+        if (!origins) return null;
+        const iconOrigins = iconUrl ? cache.sitePermissionOrigins(iconUrl) || [] : [];
+        // One prompt covers the page and, if different, the pasted image's host.
+        const granted = await requestSiteOriginPermission([...new Set([...origins, ...iconOrigins])]);
+        if (!granted) {
+            const error = new Error('Site permission denied');
+            error.code = 'SITE_PERMISSION_DENIED';
+            throw error;
         }
+        if (iconUrl) {
+            const direct = await cache.fetchImageAsPng(iconUrl);
+            if (direct) {
+                const { title } = await cache.fetchSiteInfo(pageUrl, { titleOnly: true });
+                if (title && typeof onTitle === 'function') onTitle(title);
+                return direct;
+            }
+        }
+        const info = await cache.fetchSiteInfo(pageUrl);
+        if (info.title && typeof onTitle === 'function') onTitle(info.title);
+        return info.icon;
     }
 }
 

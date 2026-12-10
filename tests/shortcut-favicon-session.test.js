@@ -45,7 +45,7 @@ function setup() {
 }
 
 (async () => {
-    for (const change of ['cancel', 'reopen', 'url', 'icon', 'url-return', 'icon-return', 'privacy']) {
+    for (const change of ['cancel', 'reopen', 'url', 'icon', 'url-return', 'icon-return']) {
         for (const reject of [false, true]) {
             const h = setup(), wait = deferred();
             h.component.fetchFaviconAsDataUrl = () => wait.promise;
@@ -60,7 +60,6 @@ function setup() {
                 const input = change === 'url-return' ? url : icon, previous = input.value;
                 input.value = 'different'; input.dispatch('input'); input.value = previous; input.dispatch('input');
             }
-            if (change === 'privacy') h.context.window.localItabPrivacy.onlineFavicons = false;
             const expected = icon.value;
             if (reject) wait.reject(new Error('network failed')); else wait.resolve('data:image/png;base64,OLD');
             await fetching;
@@ -88,8 +87,8 @@ function setup() {
         const h = setup();
         h.component.fetchFaviconAsDataUrl = async () => { if (result === 'reject') throw new Error('failed'); return result; };
         await h.component.fetchWebsiteIcon();
-        assert.equal(h.fields.get('#shortcut-icon').value, result === 'reject' ? '🌐' : result || 'https://www.google.com/s2/favicons?domain=example.com&sz=64');
-        assert.equal(Boolean(h.fields.get('#url-error').textContent), result === 'reject');
+        assert.equal(h.fields.get('#shortcut-icon').value, result === 'data:image/png;base64,OK' ? result : '🌐');
+        assert.equal(Boolean(h.fields.get('#url-error').textContent), result !== 'data:image/png;base64,OK', 'missing icon reports an error');
         assert.equal(h.fields.get('#fetch-icon-btn').disabled, false);
     }
     // Cache refresh is another asynchronous icon intent: neither completion
@@ -105,9 +104,46 @@ function setup() {
         wait.resolve(); await refresh;
         assert.equal(h.fields.get('#shortcut-icon').value, expected);
     }
-    const disabled = setup(); let fetched = false;
+    // The explicit button asks the site directly; it no longer depends on the
+    // background Google S2 privacy switch, and passes the page URL itself.
+    const disabled = setup(); let requested = null;
     disabled.context.window.localItabPrivacy.onlineFavicons = false;
-    disabled.component.fetchFaviconAsDataUrl = async () => { fetched = true; };
-    await disabled.component.fetchWebsiteIcon(); assert.equal(fetched, false);
+    disabled.component.fetchFaviconAsDataUrl = async (pageUrl) => { requested = pageUrl; return 'data:image/png;base64,LAN'; };
+    disabled.fields.get('#shortcut-url').value = 'http://192.168.1.10:8080/app';
+    await disabled.component.fetchWebsiteIcon();
+    assert.equal(requested, 'http://192.168.1.10:8080/app');
+    assert.equal(disabled.fields.get('#shortcut-icon').value, 'data:image/png;base64,LAN');
+    // The page title fills an empty Title field only; a typed title is kept.
+    for (const typed of ['', 'Mine']) {
+        const h = setup();
+        h.fields.get('#shortcut-title').value = typed;
+        h.component.fetchFaviconAsDataUrl = async (pageUrl, onTitle) => { onTitle('NAS 管理'); return null; };
+        await h.component.fetchWebsiteIcon();
+        assert.equal(h.fields.get('#shortcut-title').value, typed || 'NAS 管理');
+    }
+    // A stale response cannot fill the title of a reopened draft.
+    {
+        const h = setup(), wait = deferred();
+        h.component.fetchFaviconAsDataUrl = async (pageUrl, onTitle) => { await wait.promise; onTitle('Old'); return 'x'; };
+        const fetching = h.component.fetchWebsiteIcon();
+        h.component.hideModal(); h.component.openEditModal(1); h.fields.get('#shortcut-title').value = '';
+        wait.resolve(); await fetching;
+        assert.equal(h.fields.get('#shortcut-title').value, '');
+    }
+    // An image address pasted into the Icon field is handed over as-is;
+    // a legacy Google S2 value is not.
+    for (const [typed, expected] of [['http://192.168.31.204:8000/favicon.svg', 'http://192.168.31.204:8000/favicon.svg'], ['https://www.google.com/s2/favicons?domain=x&sz=64', ''], ['🌐', '']]) {
+        const h = setup(); let passed = null;
+        h.fields.get('#shortcut-icon').value = typed;
+        h.component.fetchFaviconAsDataUrl = async (pageUrl, onTitle, iconUrl) => { passed = iconUrl; return 'data:image/png;base64,P'; };
+        await h.component.fetchWebsiteIcon();
+        assert.equal(passed, expected);
+        assert.equal(h.fields.get('#shortcut-icon').value, 'data:image/png;base64,P');
+    }
+    // Denied site access gets its own message.
+    const denied = setup();
+    denied.component.fetchFaviconAsDataUrl = async () => { const e = new Error('no'); e.code = 'SITE_PERMISSION_DENIED'; throw e; };
+    await denied.component.fetchWebsiteIcon();
+    assert.match(denied.fields.get('#url-error').textContent, /access/i);
     console.log('shortcut favicon session tests ok (DOM model)');
 })().catch(error => { console.error(error); process.exitCode = 1; });

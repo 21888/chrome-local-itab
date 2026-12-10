@@ -123,6 +123,259 @@
 		}
 	}
 
+	// --- Direct site icon resolution ---
+	// Fetch the page itself, read <link rel="icon"> / apple-touch-icon, then
+	// fall back to /favicon.ico. Works for LAN hosts that Google cannot reach.
+	// Requires host permission for the site (otherwise CORS blocks the fetch).
+	const DIRECT_TIMEOUT_MS = 8000;
+	const MAX_ICON_PX = 128;
+
+	// One pattern per scheme: Chrome only grants a pattern that a single
+	// optional_host_permissions entry covers, so "*://host/*" would be refused
+	// against "http://*/*" + "https://*/*". Ports are matched by any pattern.
+	function sitePermissionOrigins(pageUrl) {
+		try {
+			const u = new URL(pageUrl);
+			if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+			return [`http://${u.hostname}/*`, `https://${u.hostname}/*`];
+		} catch (_) {
+			return null;
+		}
+	}
+
+	function hasSitePermission(pageUrl) {
+		let origins = sitePermissionOrigins(pageUrl);
+		if (!origins || typeof chrome === 'undefined' || !chrome.permissions?.contains) return Promise.resolve(false);
+		// The page's own scheme is enough for background refresh.
+		origins = [`${new URL(pageUrl).protocol}//${new URL(pageUrl).hostname}/*`];
+		return new Promise(resolve => {
+			try {
+				chrome.permissions.contains({ origins }, granted => {
+					void chrome.runtime?.lastError;
+					resolve(granted === true);
+				});
+			} catch (_) {
+				resolve(false);
+			}
+		});
+	}
+
+	async function fetchWithTimeout(url, options = {}) {
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), DIRECT_TIMEOUT_MS);
+		try {
+			return await fetch(url, { redirect: 'follow', credentials: 'include', ...options, signal: controller.signal });
+		} finally {
+			clearTimeout(timer);
+		}
+	}
+
+	function largestSize(sizes) {
+		const value = String(sizes || '').toLowerCase();
+		if (value.includes('any')) return 256;
+		let best = 0;
+		for (const match of value.matchAll(/(\d+)x(\d+)/g)) best = Math.max(best, Number(match[1]) || 0);
+		return best;
+	}
+
+	function rankIconCandidate(link, href) {
+		const rel = String(link.getAttribute('rel') || '').toLowerCase();
+		let size = largestSize(link.getAttribute('sizes'));
+		if (!size) {
+			if (/\.svg(?:$|[?#])/i.test(href) || /svg/i.test(link.getAttribute('type') || '')) size = 256;
+			else if (rel.includes('apple-touch-icon')) size = 180;
+			else size = 32;
+		}
+		// Prefer the smallest icon that is at least 64px, then the largest below.
+		return size >= 64 ? 10000 - size : size;
+	}
+
+	function parseIconLinks(doc, baseUrl) {
+		try {
+			let base = baseUrl;
+			const baseHref = doc.querySelector('base[href]')?.getAttribute('href');
+			if (baseHref) {
+				try { base = new URL(baseHref, baseUrl).href; } catch (_) {}
+			}
+			const found = [];
+			for (const link of doc.querySelectorAll('link[rel][href]')) {
+				const rels = String(link.getAttribute('rel')).toLowerCase().split(/\s+/);
+				if (!rels.includes('icon') && !rels.includes('apple-touch-icon') && !rels.includes('apple-touch-icon-precomposed')) continue;
+				let href;
+				try { href = new URL(link.getAttribute('href'), base).href; } catch (_) { continue; }
+				if (href.startsWith('data:image/')) { found.push({ href, score: rankIconCandidate(link, href) }); continue; }
+				if (!/^https?:/i.test(href)) continue;
+				found.push({ href, score: rankIconCandidate(link, href) });
+			}
+			found.sort((a, b) => b.score - a.score);
+			return found.map(item => item.href);
+		} catch (_) {
+			return [];
+		}
+	}
+
+	// Decode any browser-supported image (ico, svg, png, ...) and re-encode as PNG,
+	// so the stored value always passes the page's PNG/JPEG/GIF/WebP data-URL check.
+	function blobToPngDataUrl(blob) {
+		return new Promise(resolve => {
+			const objectUrl = URL.createObjectURL(blob);
+			const img = new Image();
+			const finish = value => { URL.revokeObjectURL(objectUrl); resolve(value); };
+			img.onload = () => {
+				try {
+					let w = img.naturalWidth || MAX_ICON_PX;
+					let h = img.naturalHeight || MAX_ICON_PX;
+					// Vector art is redrawn at the full size instead of its tiny
+					// nominal size (e.g. a 32x32 viewBox), so it stays crisp.
+					const isVector = /svg/i.test(blob.type || '');
+					const scale = isVector ? MAX_ICON_PX / Math.max(w, h) : Math.min(1, MAX_ICON_PX / Math.max(w, h));
+					w = Math.max(1, Math.round(w * scale));
+					h = Math.max(1, Math.round(h * scale));
+					const canvas = document.createElement('canvas');
+					canvas.width = w;
+					canvas.height = h;
+					canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+					finish(canvas.toDataURL('image/png'));
+				} catch (_) {
+					finish(null);
+				}
+			};
+			img.onerror = () => finish(null);
+			img.src = objectUrl;
+		});
+	}
+
+	// Give servers that send a wrong/missing type a second chance from the
+	// bytes themselves (an SVG served as text/plain, an .ico as octet-stream).
+	async function asImageBlob(blob, url) {
+		if (!blob || !blob.size) return null;
+		const type = (blob.type || '').toLowerCase();
+		if (type.startsWith('image/')) return blob;
+		const head = new TextDecoder('utf-8').decode(new Uint8Array(await blob.slice(0, 1024).arrayBuffer())).trimStart().toLowerCase();
+		if (/<svg[\s>]/.test(head) && !/<html[\s>]/.test(head)) return new Blob([blob], { type: 'image/svg+xml' });
+		// SPA servers often answer /favicon.ico with index.html.
+		if (type.startsWith('text/') || type.includes('json') || head.startsWith('<')) return null;
+		return new Blob([blob], { type: /\.svg(?:$|[?#])/i.test(url) ? 'image/svg+xml' : 'image/x-icon' });
+	}
+
+	async function fetchImageAsPng(url) {
+		try {
+			if (String(url).startsWith('data:image/')) return await blobToPngDataUrl(await (await fetch(url)).blob());
+			const resp = await fetchWithTimeout(url);
+			if (!resp.ok) return null;
+			const blob = await asImageBlob(await resp.blob(), resp.url || url);
+			return blob ? await blobToPngDataUrl(blob) : null;
+		} catch (_) {
+			return null;
+		}
+	}
+
+	// Icons listed in a web app manifest (<link rel="manifest">), best first.
+	async function fetchManifestIcons(doc, baseUrl) {
+		const href = doc.querySelector('link[rel~="manifest" i][href]')?.getAttribute('href');
+		if (!href) return [];
+		try {
+			const manifestUrl = new URL(href, baseUrl).href;
+			const resp = await fetchWithTimeout(manifestUrl);
+			if (!resp.ok) return [];
+			const icons = (await resp.json())?.icons;
+			if (!Array.isArray(icons)) return [];
+			return icons.filter(icon => icon && typeof icon.src === 'string' && !/monochrome/i.test(icon.purpose || ''))
+				.map(icon => {
+					let size = largestSize(icon.sizes);
+					if (!size && /svg/i.test(icon.type || icon.src)) size = 256;
+					return { href: new URL(icon.src, manifestUrl).href, score: size >= 64 ? 10000 - size : size };
+				})
+				.filter(icon => /^https?:/i.test(icon.href))
+				.sort((a, b) => b.score - a.score)
+				.map(icon => icon.href);
+		} catch (_) {
+			return [];
+		}
+	}
+
+	const WELL_KNOWN_ICON_PATHS = ['/favicon.svg', '/favicon.png', '/apple-touch-icon.png', '/favicon.ico'];
+
+	const MAX_TITLE_LENGTH = 50;
+
+	// Decode with the page's own charset (header, then <meta>), so GBK/Big5
+	// intranet pages do not come back garbled; default to UTF-8.
+	function decodeHtml(buffer, contentType) {
+		const bytes = new Uint8Array(buffer);
+		let charset = /charset\s*=\s*["']?([\w-]+)/i.exec(contentType || '')?.[1];
+		if (!charset) {
+			const head = new TextDecoder('latin1').decode(bytes.subarray(0, 4096));
+			charset = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head)?.[1];
+		}
+		try {
+			return new TextDecoder(charset || 'utf-8').decode(bytes);
+		} catch (_) {
+			return new TextDecoder('utf-8').decode(bytes);
+		}
+	}
+
+	function parsePageTitle(doc) {
+		const pick = value => String(value || '').replace(/\s+/g, ' ').trim();
+		const title = pick(doc.querySelector('title')?.textContent) ||
+			pick(doc.querySelector('meta[property="og:title"]')?.getAttribute('content')) ||
+			pick(doc.querySelector('meta[name="application-name"]')?.getAttribute('content')) ||
+			pick(doc.querySelector('meta[property="og:site_name"]')?.getAttribute('content'));
+		return title ? Array.from(title).slice(0, MAX_TITLE_LENGTH).join('').trim() : '';
+	}
+
+	// Returns { icon: PNG data URL | null, title: string } from one page request.
+	async function fetchSiteInfo(pageUrl, options = {}) {
+		const info = { icon: null, title: '' };
+		let page;
+		try {
+			page = new URL(pageUrl);
+		} catch (_) {
+			return info;
+		}
+		if (page.protocol !== 'http:' && page.protocol !== 'https:') return info;
+
+		const candidates = [];
+		let finalUrl = page.href;
+		try {
+			const resp = await fetchWithTimeout(page.href, { headers: { Accept: 'text/html,application/xhtml+xml' } });
+			if (resp.url) finalUrl = resp.url;
+			const type = resp.headers.get('content-type') || '';
+			if (resp.ok && (!type || type.toLowerCase().includes('html'))) {
+				const html = decodeHtml(await resp.arrayBuffer(), type);
+				const doc = new DOMParser().parseFromString(html, 'text/html');
+				info.title = parsePageTitle(doc);
+				if (options.titleOnly) return info;
+				candidates.push(...parseIconLinks(doc, finalUrl));
+				candidates.push(...await fetchManifestIcons(doc, finalUrl));
+			} else if (resp.ok && !options.titleOnly) {
+				// The address itself is an image (e.g. .../favicon.svg).
+				const blob = await asImageBlob(await resp.blob(), finalUrl);
+				if (blob) info.icon = await blobToPngDataUrl(blob);
+				if (info.icon) return info;
+			}
+		} catch (_) {}
+		if (options.titleOnly) return info;
+
+		for (const base of new Set([finalUrl, page.href])) {
+			for (const path of WELL_KNOWN_ICON_PATHS) {
+				try { candidates.push(new URL(path, base).href); } catch (_) {}
+			}
+		}
+
+		for (const href of [...new Set(candidates)]) {
+			const dataUrl = await fetchImageAsPng(href);
+			if (dataUrl) {
+				info.icon = dataUrl;
+				break;
+			}
+		}
+		return info;
+	}
+
+	async function fetchSiteIconDataUrl(pageUrl) {
+		return (await fetchSiteInfo(pageUrl)).icon;
+	}
+
 	function buildFaviconUrls(origin) {
 		try {
 				const u = new URL(origin);
@@ -154,7 +407,16 @@
 
 		if (!onlineEnabled) return null;
 
-		// 2) Try network, then store
+		// 2) Sites the user granted access to are asked directly (LAN-friendly).
+		if (await hasSitePermission(origin)) {
+			const direct = await fetchSiteIconDataUrl(origin);
+			if (direct) {
+				await idbSet({ origin, dataUrl: direct, updatedAt: now });
+				return direct;
+			}
+		}
+
+		// 3) Google S2 fallback, then store
 		const dataUrl = await tryFetchFavicon(origin);
 		if (dataUrl) {
 			await idbSet({ origin, dataUrl, updatedAt: now });
@@ -227,6 +489,13 @@
 
 	async function prefetch(origin) {
 		if (!onlineEnabled) return;
+		if (await hasSitePermission(origin)) {
+			const direct = await fetchSiteIconDataUrl(origin);
+			if (direct) {
+				await idbSet({ origin, dataUrl: direct, updatedAt: Date.now() });
+				return;
+			}
+		}
 		const du = await tryFetchFavicon(origin);
 		if (du) await idbSet({ origin, dataUrl: du, updatedAt: Date.now() });
 	}
@@ -235,6 +504,6 @@
 		await idbDelete(origin);
 	}
 
-	window.faviconCache = { peekIconDataUrl, getIconDataUrl, prefetch, invalidate, getOriginFromUrl, getIconDataUrlByUrl, prefetchByUrl, invalidateByUrl, setOnlineEnabled };
+	window.faviconCache = { peekIconDataUrl, getIconDataUrl, prefetch, invalidate, getOriginFromUrl, getIconDataUrlByUrl, prefetchByUrl, invalidateByUrl, setOnlineEnabled, fetchSiteInfo, fetchSiteIconDataUrl, fetchImageAsPng, sitePermissionOrigins, hasSitePermission };
 	})();
 

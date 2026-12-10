@@ -148,9 +148,9 @@ test('update provider retains narrow required hosts alongside optional model HTT
     const manifest = JSON.parse(fs.readFileSync('manifest.json'));
     assert.deepEqual(manifest.permissions, ['storage', 'unlimitedStorage', 'identity', 'contextMenus']);
     assert.deepEqual(manifest.host_permissions, ['https://www.googleapis.com/*']);
-    assert.deepEqual(manifest.optional_host_permissions, ['https://www.google.com/*', 'https://*/*']);
+    assert.deepEqual(manifest.optional_host_permissions, ['https://www.google.com/*', 'https://*/*', 'http://*/*']);
     assert.equal(manifest.content_security_policy.extension_pages.split(';').find(item => item.includes('script-src')).trim(), "script-src 'self'");
-    assert.equal(manifest.content_security_policy.extension_pages.split(';').find(item => item.includes('connect-src')).trim(), "connect-src 'self' https:");
+    assert.equal(manifest.content_security_policy.extension_pages.split(';').find(item => item.includes('connect-src')).trim(), "connect-src 'self' https: http:");
     const source = fs.readFileSync('shared/update-checker.js', 'utf8') + fs.readFileSync('shared/update-view.js', 'utf8');
     assert(!/runtime\.reload|requestUpdateCheck|\.innerHTML|eval\(|downloads\.|tabs\.reload/.test(source));
 });

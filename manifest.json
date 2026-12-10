@@ -20,7 +20,8 @@
   ],
   "optional_host_permissions": [
     "https://www.google.com/*",
-    "https://*/*"
+    "https://*/*",
+    "http://*/*"
   ],
   "default_locale": "en",
   "chrome_url_overrides": {
@@ -34,7 +35,7 @@
     "128": "assets/icon128.png"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https: http:; connect-src 'self' https:"
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https: http:; connect-src 'self' https: http:"
   },
   "background": {
     "service_worker": "collection-capture-background.js"

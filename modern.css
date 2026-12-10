@@ -507,6 +507,7 @@ html:root[data-dashboard-template="clarity"] {
   .modal-overlay .modal .modal-btn:disabled { opacity: .5; }
   .modal-overlay .modal .icon-fetch-btn { width: 40px; height: 40px; border: 1px solid var(--template-border); border-radius: 10px; background: var(--template-surface); color: var(--template-muted); }
   .modal-overlay .modal .icon-fetch-btn:hover { background: var(--template-surface-raised); color: var(--template-text); }
+  .modal-overlay .modal .icon-fetch-btn--text { width: auto; min-width: 40px; padding: 0 12px; }
   .shortcut-preview-panel { padding: 14px; border: 0; border-radius: 14px; background: var(--template-surface-raised); }
   .shortcut-preview-panel .form-hint:last-child { display: none; }
   .shortcut-edit-preview .shortcut-icon { border: 0; border-radius: 27%; background: var(--modern-icon-bg); box-shadow: 0 0 0 1px rgb(15 18 25 / 6%), 0 4px 10px rgb(15 18 25 / 8%); }

@@ -955,6 +955,12 @@
   "iconFetchFailed": {
     "message": "无法获取图标，请重试。"
   },
+  "iconNotFound": {
+    "message": "没有在该网站上找到图标。"
+  },
+  "iconSitePermissionDenied": {
+    "message": "未授予访问该网站的权限，无法获取图标。"
+  },
   "documentLanguage": {
     "message": "zh-CN",
     "description": "HTML document language for this translation catalog; do not translate the language code."
@@ -1686,6 +1692,9 @@
   "shortcutCategoryUnlisted": {
     "message": "未在分类列表中"
   },
+  "autoFetch": {
+    "message": "自动获取"
+  },
   "autoFetchIcon": {
     "message": "自动获取网站图标"
   },
@@ -2230,7 +2239,7 @@
     "message": "在线获取网站图标"
   },
   "onlineFaviconsDesc": {
-    "message": "允许请求 https://www.google.com/s2/favicons 来获取快捷方式图标。"
+    "message": "后台自动获取快捷方式图标：已授权的网站直接请求网站本身，其余通过 https://www.google.com/s2/favicons 获取。编辑快捷方式时的“自动获取”按钮始终直接请求网站。"
   },
   "onlineFaviconsPermissionMissing": {
     "message": "当前设备尚未授予权限，因此这个同步过来的设置暂未在本机生效。"
@@ -2392,7 +2401,7 @@
     "message": "仅本地资源"
   },
   "iconHint": {
-    "message": "输入 emoji、文字，或点击按钮自动获取网站图标"
+    "message": "输入 emoji、文字或图片地址，或点击“自动获取”获取网站图标"
   },
   "urlRequiredFirst": {
     "message": "请先输入网址"

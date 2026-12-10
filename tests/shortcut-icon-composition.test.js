@@ -97,7 +97,7 @@ for (const field of ['url', 'icon']) for (const oldOutcome of ['success', 'failu
         const current = h.component._iconRequest, spinner = h.button.innerHTML;
         await nextTask(); settle(h.requests[0], oldOutcome); await first;
         assert.equal(h.component._iconRequest, current); assert.equal(h.button.disabled, true);
-        assert.equal(h.button.innerHTML, spinner); assert.equal(h.button.style.animation, 'spin 1s linear infinite');
+        assert.equal(h.button.innerHTML, spinner); assert.ok(h.button.innerHTML.includes('icon-fetch-spinner'));
         assert.deepEqual([...h.component.readShortcutDraft()], before);
         assert.equal(h.component.modal.querySelector('#url-error').textContent, '');
         h.requests[1].resolve(image); await nextTask();
@@ -136,14 +136,14 @@ for (const field of ['url', 'icon']) {
     });
 }
 
-test('a fresh explicit fetch after composition still reports its own failure and respects privacy', async () => {
+test('a fresh explicit fetch after composition still reports its own failure', async () => {
     const h = editor(), input = h.startComposition('icon'); input.dispatch('compositionend', { data: input.value });
     h.button.dispatch('click'); assert.equal(h.requests.length, 1);
     h.requests[0].reject(new Error('Current failure')); await nextTask();
     assert.equal(h.component.modal.querySelector('#url-error').textContent, 'Could not fetch the icon. Please try again.');
     assertRestored(h);
+    // The explicit button asks the site itself, independent of the background S2 switch.
     h.context.window.localItabPrivacy.onlineFavicons = false;
     h.button.dispatch('click'); await nextTask();
-    assert.equal(h.requests.length, 1);
-    assert.equal(h.component.modal.querySelector('#url-error').textContent, 'Enable online icon fetching in Settings > Privacy first.');
+    assert.equal(h.requests.length, 2);
 });

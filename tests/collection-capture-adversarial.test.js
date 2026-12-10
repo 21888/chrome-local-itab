@@ -93,7 +93,7 @@ test('adversarial: capture retains limited required permissions alongside option
     const candidate = JSON.parse(fs.readFileSync('manifest.json'));
     // Required grants stay narrow; model HTTPS origins remain optional, never pre-granted.
     const baseline = { permissions: ['storage', 'unlimitedStorage', 'identity'],
-        host_permissions: ['https://www.googleapis.com/*'], optional_host_permissions: ['https://www.google.com/*', 'https://*/*'] };
+        host_permissions: ['https://www.googleapis.com/*'], optional_host_permissions: ['https://www.google.com/*', 'https://*/*', 'http://*/*'] };
     assert.deepEqual(candidate.permissions.filter(value => !baseline.permissions.includes(value)), ['contextMenus']);
     assert.deepEqual(candidate.host_permissions, baseline.host_permissions);
     assert.deepEqual(candidate.optional_host_permissions, baseline.optional_host_permissions);

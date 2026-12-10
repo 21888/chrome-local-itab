@@ -16,7 +16,8 @@
     ],
     "optional_host_permissions": [
       "https://www.google.com/*",
-      "https://*/*"
+      "https://*/*",
+      "http://*/*"
     ],
     "optional_permissions": [
       "scripting"
