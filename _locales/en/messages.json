@@ -8713,5 +8713,65 @@
   },
   "shortcutTypeGroup": {
     "message": "Group"
+  },
+  "clockZoneOpen": {
+    "message": "Click to change time zone or add clocks"
+  },
+  "clockZoneTitle": {
+    "message": "Clock time zones"
+  },
+  "clockZoneClose": {
+    "message": "Close"
+  },
+  "clockZoneMain": {
+    "message": "Main clock"
+  },
+  "clockZonePlaceholder": {
+    "message": "Search a city or zone, e.g. Asia/Tokyo"
+  },
+  "clockZoneApply": {
+    "message": "Use"
+  },
+  "clockZoneDevice": {
+    "message": "Use device time zone"
+  },
+  "clockZoneCurrent": {
+    "message": "Now showing: $1"
+  },
+  "clockZoneCurrentDevice": {
+    "message": "Now showing: device time zone ($1)"
+  },
+  "clockZoneSide": {
+    "message": "Clocks beside the time"
+  },
+  "clockZoneSideEmpty": {
+    "message": "No extra clocks yet."
+  },
+  "clockZoneSideZone": {
+    "message": "Time zone to add"
+  },
+  "clockZoneSideLabel": {
+    "message": "Name (optional)"
+  },
+  "clockZoneAdd": {
+    "message": "Add"
+  },
+  "clockZoneMakeMain": {
+    "message": "Make main"
+  },
+  "clockZoneRemove": {
+    "message": "Remove $1"
+  },
+  "clockZoneSideFull": {
+    "message": "Up to $1 clocks"
+  },
+  "clockZoneInvalid": {
+    "message": "Unknown time zone. Pick one from the list, e.g. Asia/Tokyo."
+  },
+  "clockZoneDuplicate": {
+    "message": "That time zone is already added."
+  },
+  "clockZoneSaveFailed": {
+    "message": "Could not save. Please try again."
   }
 }

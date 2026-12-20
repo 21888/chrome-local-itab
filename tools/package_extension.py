@@ -48,7 +48,7 @@ RUNTIME_FILES = (
     "i18n.js", "newtab.js", "options.js", "storage.js", "shared/configuration-codec.js",
     "workspaces.css", "appearance.css", "bookmark-import.css", "complete-backup.css", "context-menu.css", "update-checker.css",
     "dashboard-template-gallery.css", "dashboard-templates.css", "local-focus.css",
-    "local-countdown.css", "local-month-calendar.css", "local-scratchpad.css", "local-tasks.css", "newtab.css", "options.css", "shortcut-finder.css",
+    "local-clock-zones.css", "local-countdown.css", "local-month-calendar.css", "local-scratchpad.css", "local-tasks.css", "newtab.css", "options.css", "shortcut-finder.css",
     "shared/month-calendar.js", "shared/world-clocks.js", "shared/appearance.js", "shared/bookmark-import.js", "shared/bookmark-import-view.js", "shared/bookmark-export.js",
     "shared/dashboard-template-registry.js", "shared/dashboard-template-gallery.js", "shared/dialog-focus.js", "shared/layout.js",
     "shared/layout-identity.js", "shared/local-calculator.js",

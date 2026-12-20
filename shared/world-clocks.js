@@ -69,6 +69,46 @@
         catch (_) { return []; }
     }
 
+    // The main clock's zone. An empty string follows the device time zone.
+    function normalizeTimeZone(value) {
+        if (value === undefined || value === '') return '';
+        return canonicalZone(value);
+    }
+
+    function safeTimeZone(value) {
+        try { return normalizeTimeZone(value); }
+        catch (_) { return ''; }
+    }
+
+    // Zones offered by the picker; older engines fall back to a short list.
+    // timeZone and sideClocks are stored only when set, so clocks saved before
+    // they existed keep their exact shape.
+    function zoneExtras(timeZone, sideClocks) {
+        const extras = {};
+        if (timeZone) extras.timeZone = timeZone;
+        if (sideClocks?.length) extras.sideClocks = sideClocks;
+        return extras;
+    }
+
+    function supportedTimeZones() {
+        try {
+            const zones = Intl.supportedValuesOf?.('timeZone');
+            if (Array.isArray(zones) && zones.length) return zones.includes('UTC') ? zones : [...zones, 'UTC'];
+        } catch (_) {}
+        return ['UTC', 'America/Los_Angeles', 'America/New_York', 'Europe/London', 'Europe/Paris', 'Europe/Berlin',
+            'Asia/Dubai', 'Asia/Kolkata', 'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Tokyo', 'Asia/Singapore', 'Australia/Sydney'];
+    }
+
+    function zoneOffset(timeZone, date = new Date()) {
+        try {
+            const formatter = remember(formatterCache, `offset:${timeZone}`, () => new Intl.DateTimeFormat('en', {
+                timeZone, timeZoneName: 'longOffset'
+            }));
+            const offset = formatter.formatToParts(date).find(part => part.type === 'timeZoneName')?.value || '';
+            return offset === 'GMT' ? 'GMT+00:00' : offset;
+        } catch (_) { return ''; }
+    }
+
     function calendarOrdinal(date, timeZone) {
         const formatter = remember(formatterCache, `date:${timeZone}`, () => new Intl.DateTimeFormat('en-US', {
             timeZone, calendar: 'gregory', numberingSystem: 'latn',
@@ -168,6 +208,7 @@
         return { timeZone, offset };
     }
 
-    return Object.freeze({ MAX_CLOCKS, MAX_LABEL_LENGTH, normalize, safe, format, calendarDate,
+    return Object.freeze({ MAX_CLOCKS, MAX_LABEL_LENGTH, normalize, safe, normalizeTimeZone, safeTimeZone, zoneExtras,
+        supportedTimeZones, zoneOffset, format, calendarDate,
         parseLocalDateTime, localDateTimeValue, deviceTimeZone, localZoneDescription });
 });

@@ -58,7 +58,8 @@
         cardPadding: nullable('number'), cardGap: nullable('number'), cardRadius: nullable('number'), cardOpacity: nullable('number'),
         cardColumns: nullable('number'), cardLayoutMode: nullable('string'), cardOrder: nullable(list('string')), cardSpans: nullable(map('number')) });
     const schema = record({
-        clock: record({ hour12: 'boolean', showSeconds: 'boolean', worldClocks: list(record({ timeZone: 'string', label: 'string' })) }),
+        clock: record({ hour12: 'boolean', showSeconds: 'boolean', worldClocks: list(record({ timeZone: 'string', label: 'string' })),
+            timeZone: 'string', sideClocks: list(record({ timeZone: 'string', label: 'string' })) }, ['timeZone', 'sideClocks']),
         search: record({ engine: 'string', custom: 'url' }), bg: record({ type: 'string', value: 'url' }), themePreset: 'string',
         appearance: record({ template: 'string', colorMode: 'string', customization }, ['customization']),
         show: record({ clock: 'boolean', search: 'boolean', shortcuts: 'boolean', weather: 'boolean', hot: 'boolean', movie: 'boolean' }),

@@ -8713,5 +8713,65 @@
   },
   "shortcutTypeGroup": {
     "message": "组"
+  },
+  "clockZoneOpen": {
+    "message": "点击切换时区或添加其他时钟"
+  },
+  "clockZoneTitle": {
+    "message": "时钟时区"
+  },
+  "clockZoneClose": {
+    "message": "关闭"
+  },
+  "clockZoneMain": {
+    "message": "主时钟"
+  },
+  "clockZonePlaceholder": {
+    "message": "搜索城市或时区，如 Asia/Tokyo"
+  },
+  "clockZoneApply": {
+    "message": "设为主时钟"
+  },
+  "clockZoneDevice": {
+    "message": "恢复本机时区"
+  },
+  "clockZoneCurrent": {
+    "message": "当前显示：$1"
+  },
+  "clockZoneCurrentDevice": {
+    "message": "当前显示：本机时区（$1）"
+  },
+  "clockZoneSide": {
+    "message": "旁边显示的时钟"
+  },
+  "clockZoneSideEmpty": {
+    "message": "还没有添加其他时钟。"
+  },
+  "clockZoneSideZone": {
+    "message": "要添加的时区"
+  },
+  "clockZoneSideLabel": {
+    "message": "名称（可选）"
+  },
+  "clockZoneAdd": {
+    "message": "添加"
+  },
+  "clockZoneMakeMain": {
+    "message": "设为主时钟"
+  },
+  "clockZoneRemove": {
+    "message": "移除 $1"
+  },
+  "clockZoneSideFull": {
+    "message": "最多 $1 个时钟"
+  },
+  "clockZoneInvalid": {
+    "message": "无法识别的时区，请从列表中选择，如 Asia/Tokyo。"
+  },
+  "clockZoneDuplicate": {
+    "message": "这个时区已经添加过了。"
+  },
+  "clockZoneSaveFailed": {
+    "message": "保存失败，请重试。"
   }
 }

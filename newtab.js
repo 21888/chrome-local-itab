@@ -1691,7 +1691,8 @@ function normalizeDashboardClockPreferences(value) {
     const valid = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     return {hour12: typeof valid.hour12 === 'boolean' ? valid.hour12 : false,
         showSeconds: typeof valid.showSeconds === 'boolean' ? valid.showSeconds : true,
-        worldClocks: window.WorldClocks?.safe(valid.worldClocks) || []};
+        worldClocks: window.WorldClocks?.safe(valid.worldClocks) || [],
+        ...window.WorldClocks?.zoneExtras(window.WorldClocks.safeTimeZone(valid.timeZone), window.WorldClocks.safe(valid.sideClocks))};
 }
 function setupClockPreferenceListener(config) {
     if (clockPreferenceRefresh) return clockPreferenceRefresh;
@@ -1750,7 +1751,11 @@ function initializeClockComponent(clockConfig) {
     // Create clock HTML structure
     clockContainer.innerHTML = `
         <div class="clock-display">
-            <div class="time-display" id="time-display"></div>
+            <div class="clock-time-row">
+                <div class="time-display" id="time-display"></div>
+                <ul class="side-clocks" id="side-clocks" hidden></ul>
+            </div>
+            <div class="clock-zone-label" id="clock-zone-label" hidden></div>
             <div class="date-display" id="date-display"></div>
         </div>
     `;
@@ -1773,6 +1778,12 @@ class ClockComponent {
         this.timeElement = document.getElementById('time-display');
         this.dateElement = document.getElementById('date-display');
         this.worldClocksElement = document.getElementById('world-clocks-card');
+        this.sideClocksElement = document.getElementById('side-clocks');
+        this.zoneLabelElement = document.getElementById('clock-zone-label');
+        this.sideClockRows = [];
+        this.zonePanel = null;
+        this.setupClockZonePicker();
+        this.renderSideClocks();
         this.worldClockRows = [];
         this.worldClockComparison = null;
         this.worldClockComparisonView = null;
@@ -1844,6 +1855,7 @@ class ClockComponent {
         if (this.dateElement) {
             this.dateElement.textContent = this.formatDate(now);
         }
+        this.updateSideClocks(now);
         this.updateWorldClocks(now);
         this.updateMonthCalendar(now);
     }
@@ -2979,8 +2991,410 @@ class ClockComponent {
         if (this.config.showSeconds) {
             options.second = '2-digit';
         }
+        if (this.mainTimeZone()) options.timeZone = this.mainTimeZone();
 
         return date.toLocaleTimeString(navigator.language || undefined, options);
+    }
+
+    // '' follows the device zone; otherwise a validated IANA zone.
+    mainTimeZone() {
+        return window.WorldClocks?.safeTimeZone(this.config.timeZone) || '';
+    }
+
+    // A Date whose local fields equal the main zone's wall clock, for the
+    // calendar arithmetic below. Only its fields are meaningful, not its instant.
+    mainZoneFields(date) {
+        const timeZone = this.mainTimeZone();
+        if (!timeZone) return date;
+        try {
+            const parts = {};
+            for (const part of new Intl.DateTimeFormat('en-US', { timeZone, calendar: 'gregory', numberingSystem: 'latn',
+                year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23'
+            }).formatToParts(date)) parts[part.type] = Number(part.value);
+            const local = new Date(0);
+            local.setFullYear(parts.year, parts.month - 1, parts.day);
+            local.setHours(parts.hour, parts.minute, parts.second, 0);
+            return local;
+        } catch (_) { return date; }
+    }
+
+    clockZoneText(key, fallback, substitutions) {
+        return this.worldClockText(key, fallback, substitutions);
+    }
+
+    zoneDisplayName(timeZone) {
+        return timeZone.split('/').pop().replace(/_/g, ' ');
+    }
+
+    renderSideClocks() {
+        const host = this.sideClocksElement;
+        this.sideClockRows = [];
+        if (!host) return;
+        const entries = window.WorldClocks?.safe(this.config.sideClocks) || [];
+        host.replaceChildren();
+        host.hidden = entries.length === 0;
+        for (const entry of entries) {
+            const item = document.createElement('li');
+            item.className = 'side-clock';
+            const time = document.createElement('span');
+            time.className = 'side-clock-time';
+            const day = document.createElement('sup');
+            day.className = 'side-clock-day';
+            const label = document.createElement('span');
+            label.className = 'side-clock-label';
+            item.append(time, day, label);
+            item.title = entry.timeZone;
+            host.append(item);
+            this.sideClockRows.push({ entry, time, day, label });
+        }
+        if (this.sideClockRows.length) this.updateSideClocks(new Date());
+    }
+
+    updateSideClocks(now) {
+        const mainZone = this.mainTimeZone() || window.WorldClocks?.deviceTimeZone();
+        if (this.zoneLabelElement) {
+            const zone = this.mainTimeZone();
+            const text = zone ? `${this.zoneDisplayName(zone)} · ${window.WorldClocks.zoneOffset(zone, now)}` : '';
+            if (this.zoneLabelElement.textContent !== text) this.zoneLabelElement.textContent = text;
+            this.zoneLabelElement.hidden = !zone;
+        }
+        for (const { entry, time, day, label } of this.sideClockRows) {
+            let formatted;
+            try {
+                formatted = window.WorldClocks.format(entry, now, { hour12: this.config.hour12, showSeconds: false },
+                    navigator.language || undefined, mainZone);
+            } catch (_) { continue; }
+            if (time.textContent !== formatted.time) time.textContent = formatted.time;
+            if (label.textContent !== formatted.label) label.textContent = formatted.label;
+            const difference = formatted.dayDifference;
+            const dayText = difference ? (difference > 0 ? `+${difference}` : String(difference)) : '';
+            if (day.textContent !== dayText) day.textContent = dayText;
+            day.title = difference ? this.worldClockDayLabel(difference) : '';
+        }
+    }
+
+    // Clicking the main time opens a small picker for its zone and side clocks.
+    setupClockZonePicker() {
+        const time = this.timeElement;
+        if (!time || time.dataset.zonePicker === 'true') return;
+        time.dataset.zonePicker = 'true';
+        time.setAttribute('role', 'button');
+        time.tabIndex = 0;
+        time.setAttribute('aria-haspopup', 'dialog');
+        time.setAttribute('aria-expanded', 'false');
+        time.title = this.clockZoneText('clockZoneOpen', 'Click to change time zone or add clocks');
+        time.addEventListener('click', () => this.toggleClockZonePanel());
+        time.addEventListener('keydown', event => {
+            if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && !event.isComposing) {
+                event.preventDefault();
+                this.toggleClockZonePanel();
+            }
+        });
+    }
+
+    toggleClockZonePanel(force) {
+        const open = force ?? !(this.zonePanel && !this.zonePanel.root.hidden);
+        if (!open) { this.closeClockZonePanel(); return; }
+        if (!this.zonePanel) this.createClockZonePanel();
+        const view = this.zonePanel;
+        if (!view) return;
+        view.root.hidden = false;
+        this.timeElement?.setAttribute('aria-expanded', 'true');
+        view.error.textContent = '';
+        view.error.hidden = true;
+        this.renderClockZonePanel();
+        this.positionClockZonePanel();
+        view.mainInput.focus({ preventScroll: true });
+        if (!view.outsideBound) {
+            view.onReposition = () => this.positionClockZonePanel();
+            window.addEventListener('resize', view.onReposition);
+            document.addEventListener('scroll', view.onReposition, true);
+            view.onOutside = event => {
+                if (view.root.hidden) return;
+                if (view.root.contains(event.target) || this.timeElement?.contains(event.target)) return;
+                this.closeClockZonePanel();
+            };
+            document.addEventListener('pointerdown', view.onOutside, true);
+            view.outsideBound = true;
+        }
+    }
+
+    // The clock section clips overflow, so the panel lives on the dashboard
+    // root with fixed coordinates taken from the time element.
+    positionClockZonePanel() {
+        const view = this.zonePanel, time = this.timeElement;
+        if (!view || view.root.hidden || !time) return;
+        const rect = time.getBoundingClientRect();
+        const width = view.root.offsetWidth, margin = 12;
+        const viewport = document.documentElement.clientWidth || window.innerWidth;
+        const left = Math.max(margin, Math.min(rect.left + rect.width / 2 - width / 2, viewport - width - margin));
+        view.root.style.left = `${Math.round(left)}px`;
+        view.root.style.top = `${Math.round(rect.bottom + 8)}px`;
+    }
+
+    closeClockZonePanel(returnFocus = false) {
+        const view = this.zonePanel;
+        if (!view || view.root.hidden) return;
+        view.root.hidden = true;
+        this.timeElement?.setAttribute('aria-expanded', 'false');
+        if (returnFocus) this.timeElement?.focus({ preventScroll: true });
+    }
+
+    createClockZonePanel() {
+        const anchor = document.getElementById('dashboard') || document.body;
+        if (!this.timeElement || !anchor || !window.WorldClocks) return;
+        const make = (tag, className, text) => {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        };
+        const t = (key, fallback) => this.clockZoneText(key, fallback);
+        const root = make('div', 'clock-zone-panel');
+        root.id = 'clock-zone-panel';
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-label', t('clockZoneTitle', 'Clock time zones'));
+        root.hidden = true;
+        const listId = 'clock-zone-options';
+        const datalist = make('datalist');
+        datalist.id = listId;
+
+        const header = make('div', 'clock-zone-header');
+        const title = make('h2', 'clock-zone-title', t('clockZoneTitle', 'Clock time zones'));
+        const close = make('button', 'clock-zone-close', '×');
+        close.type = 'button';
+        close.setAttribute('aria-label', t('clockZoneClose', 'Close'));
+        header.append(title, close);
+
+        const mainSection = make('section', 'clock-zone-section');
+        const mainHeading = make('h3', 'clock-zone-heading', t('clockZoneMain', 'Main clock'));
+        const mainCurrent = make('p', 'clock-zone-current');
+        const mainRow = make('div', 'clock-zone-row');
+        const mainInput = make('input', 'clock-zone-input');
+        mainInput.type = 'text';
+        mainInput.autocomplete = 'off';
+        mainInput.spellcheck = false;
+        mainInput.setAttribute('list', listId);
+        mainInput.placeholder = t('clockZonePlaceholder', 'Search a city or zone, e.g. Asia/Tokyo');
+        mainInput.setAttribute('aria-label', t('clockZoneMain', 'Main clock'));
+        const mainApply = make('button', 'clock-zone-button primary', t('clockZoneApply', 'Use'));
+        mainApply.type = 'button';
+        const mainReset = make('button', 'clock-zone-button', t('clockZoneDevice', 'Use device time zone'));
+        mainReset.type = 'button';
+        mainRow.append(mainInput, mainApply);
+        mainSection.append(mainHeading, mainCurrent, mainRow, mainReset);
+
+        const sideSection = make('section', 'clock-zone-section');
+        const sideHeading = make('h3', 'clock-zone-heading', t('clockZoneSide', 'Clocks beside the time'));
+        const sideList = make('ul', 'clock-zone-list');
+        const sideEmpty = make('p', 'clock-zone-empty', t('clockZoneSideEmpty', 'No extra clocks yet.'));
+        const sideRow = make('div', 'clock-zone-row');
+        const sideInput = make('input', 'clock-zone-input');
+        sideInput.type = 'text';
+        sideInput.autocomplete = 'off';
+        sideInput.spellcheck = false;
+        sideInput.setAttribute('list', listId);
+        sideInput.placeholder = t('clockZonePlaceholder', 'Search a city or zone, e.g. Asia/Tokyo');
+        sideInput.setAttribute('aria-label', t('clockZoneSideZone', 'Time zone to add'));
+        const sideLabel = make('input', 'clock-zone-input clock-zone-label-input');
+        sideLabel.type = 'text';
+        sideLabel.autocomplete = 'off';
+        sideLabel.maxLength = window.WorldClocks.MAX_LABEL_LENGTH;
+        sideLabel.placeholder = t('clockZoneSideLabel', 'Name (optional)');
+        sideLabel.setAttribute('aria-label', t('clockZoneSideLabel', 'Name (optional)'));
+        const sideAdd = make('button', 'clock-zone-button primary', t('clockZoneAdd', 'Add'));
+        sideAdd.type = 'button';
+        sideRow.append(sideInput, sideLabel, sideAdd);
+        sideSection.append(sideHeading, sideList, sideEmpty, sideRow);
+
+        const error = make('p', 'clock-zone-error');
+        error.setAttribute('role', 'alert');
+        error.hidden = true;
+        root.append(header, mainSection, sideSection, error, datalist);
+        anchor.append(root);
+
+        const view = { root, datalist, mainInput, mainCurrent, mainApply, mainReset, sideList, sideEmpty,
+            sideInput, sideLabel, sideAdd, error, busy: false, zonesFilled: false };
+        this.zonePanel = view;
+
+        close.addEventListener('click', () => this.closeClockZonePanel(true));
+        root.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !event.isComposing) {
+                event.preventDefault();
+                this.closeClockZonePanel(true);
+            }
+        });
+        const onEnter = (input, action) => input.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 && !event.repeat) {
+                event.preventDefault();
+                action();
+            }
+        });
+        const applyMain = () => this.saveClockZones(clock => ({ ...clock, timeZone: view.mainInput.value.trim() }),
+            () => { view.mainInput.value = ''; });
+        mainApply.addEventListener('click', applyMain);
+        onEnter(mainInput, applyMain);
+        mainReset.addEventListener('click', () => this.saveClockZones(clock => ({ ...clock, timeZone: '' })));
+        const addSide = () => {
+            const timeZone = view.sideInput.value.trim();
+            if (!timeZone) { view.sideInput.focus(); return; }
+            this.saveClockZones(clock => ({ ...clock,
+                sideClocks: [...(clock.sideClocks || []), { timeZone, label: view.sideLabel.value }] }),
+            () => { view.sideInput.value = ''; view.sideLabel.value = ''; view.sideInput.focus(); });
+        };
+        sideAdd.addEventListener('click', addSide);
+        onEnter(sideInput, addSide);
+        onEnter(sideLabel, addSide);
+    }
+
+    fillClockZoneOptions() {
+        const view = this.zonePanel;
+        if (!view || view.zonesFilled) return;
+        view.zonesFilled = true;
+        const now = new Date();
+        const locale = this.getDateLocale();
+        const fragment = document.createDocumentFragment();
+        for (const zone of window.WorldClocks.supportedTimeZones()) {
+            const option = document.createElement('option');
+            option.value = zone;
+            let name = '';
+            try {
+                name = new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'longGeneric' })
+                    .formatToParts(now).find(part => part.type === 'timeZoneName')?.value || '';
+            } catch (_) {}
+            let offset = '';
+            try {
+                offset = new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'longOffset' })
+                    .formatToParts(now).find(part => part.type === 'timeZoneName')?.value || '';
+                if (offset === 'GMT') offset = 'GMT+00:00';
+            } catch (_) {}
+            option.label = [name, offset].filter(Boolean).join(' · ');
+            fragment.append(option);
+        }
+        view.datalist.append(fragment);
+    }
+
+    renderClockZonePanel() {
+        const view = this.zonePanel;
+        if (!view || view.root.hidden) return;
+        this.fillClockZoneOptions();
+        const zone = this.mainTimeZone();
+        const device = window.WorldClocks.deviceTimeZone();
+        view.mainCurrent.textContent = zone
+            ? this.clockZoneText('clockZoneCurrent', `Now showing: ${zone}`, [`${zone} · ${window.WorldClocks.zoneOffset(zone)}`])
+            : this.clockZoneText('clockZoneCurrentDevice', `Now showing: device time zone (${device})`, [device]);
+        view.mainReset.hidden = !zone;
+        const entries = window.WorldClocks.safe(this.config.sideClocks);
+        view.sideList.replaceChildren();
+        entries.forEach((entry, index) => {
+            const item = document.createElement('li');
+            item.className = 'clock-zone-item';
+            const text = document.createElement('span');
+            text.className = 'clock-zone-item-text';
+            const name = document.createElement('strong');
+            name.textContent = entry.label || this.zoneDisplayName(entry.timeZone);
+            const id = document.createElement('small');
+            id.textContent = `${entry.timeZone} · ${window.WorldClocks.zoneOffset(entry.timeZone)}`;
+            text.append(name, id);
+            const promote = document.createElement('button');
+            promote.type = 'button';
+            promote.className = 'clock-zone-button';
+            promote.textContent = this.clockZoneText('clockZoneMakeMain', 'Make main');
+            promote.addEventListener('click', () => this.saveClockZones(clock => {
+                const side = [...(clock.sideClocks || [])];
+                const [picked] = side.splice(index, 1);
+                if (!picked || picked.timeZone !== entry.timeZone) throw new Error('stale');
+                // Swap: the previous main zone (if any) takes the side slot.
+                const previous = window.WorldClocks.safeTimeZone(clock.timeZone);
+                if (previous && previous !== picked.timeZone && !side.some(item => item.timeZone === previous)) {
+                    side.splice(index, 0, { timeZone: previous, label: '' });
+                }
+                return { ...clock, timeZone: picked.timeZone, sideClocks: side };
+            }));
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'clock-zone-button danger';
+            remove.textContent = '×';
+            const removeLabel = this.clockZoneText('clockZoneRemove', `Remove ${name.textContent}`, [name.textContent]);
+            remove.setAttribute('aria-label', removeLabel);
+            remove.title = removeLabel;
+            remove.addEventListener('click', () => this.saveClockZones(clock => ({ ...clock,
+                sideClocks: (clock.sideClocks || []).filter(item => item.timeZone !== entry.timeZone) })));
+            item.append(text, promote, remove);
+            view.sideList.append(item);
+        });
+        view.sideEmpty.hidden = entries.length > 0;
+        const full = entries.length >= window.WorldClocks.MAX_CLOCKS;
+        for (const node of [view.sideInput, view.sideLabel, view.sideAdd]) node.disabled = full || view.busy;
+        view.sideInput.placeholder = full
+            ? this.clockZoneText('clockZoneSideFull', `Up to ${window.WorldClocks.MAX_CLOCKS} clocks`, [String(window.WorldClocks.MAX_CLOCKS)])
+            : this.clockZoneText('clockZonePlaceholder', 'Search a city or zone, e.g. Asia/Tokyo');
+        for (const node of [view.mainInput, view.mainApply, view.mainReset]) node.disabled = view.busy;
+    }
+
+    showClockZoneError(message) {
+        const view = this.zonePanel;
+        if (!view) return;
+        view.error.textContent = message;
+        view.error.hidden = !message;
+    }
+
+    // Read, change and compare-and-write the stored clock so another tab's
+    // Settings edit is never overwritten; one retry covers a racing write.
+    async saveClockZones(change, onSuccess) {
+        const view = this.zonePanel;
+        if (!view || view.busy || typeof storageManager === 'undefined' || !storageManager?.set) return;
+        view.busy = true;
+        this.showClockZoneError('');
+        this.renderClockZonePanel();
+        let message = '';
+        try {
+            for (let attempt = 0; ; attempt++) {
+                const raw = await storageManager.local.get(['clock']);
+                const stored = raw.clock === undefined ? storageManager.defaultConfig.clock : raw.clock;
+                const baseline = storageManager.validateClockBaseline(stored);
+                const next = change({ ...baseline, timeZone: baseline.timeZone || '', sideClocks: baseline.sideClocks || [] });
+                let timeZone, sideClocks;
+                try {
+                    timeZone = window.WorldClocks.normalizeTimeZone(next.timeZone);
+                } catch (_) {
+                    message = this.clockZoneText('clockZoneInvalid', 'Unknown time zone. Pick one from the list, e.g. Asia/Tokyo.');
+                    break;
+                }
+                try {
+                    sideClocks = window.WorldClocks.normalize(next.sideClocks);
+                } catch (error) {
+                    message = /unique/.test(error.message)
+                        ? this.clockZoneText('clockZoneDuplicate', 'That time zone is already added.')
+                        : /most/.test(error.message)
+                            ? this.clockZoneText('clockZoneSideFull', `Up to ${window.WorldClocks.MAX_CLOCKS} clocks`, [String(window.WorldClocks.MAX_CLOCKS)])
+                            : this.clockZoneText('clockZoneInvalid', 'Unknown time zone. Pick one from the list, e.g. Asia/Tokyo.');
+                    break;
+                }
+                const value = { hour12: baseline.hour12, showSeconds: baseline.showSeconds, worldClocks: baseline.worldClocks,
+                    ...window.WorldClocks.zoneExtras(timeZone, sideClocks) };
+                try {
+                    const saved = await storageManager.set('clock', value, { expectedClock: baseline });
+                    if (!saved) message = this.clockZoneText('clockZoneSaveFailed', 'Could not save. Please try again.');
+                    else {
+                        // Apply at once; the storage event repeats the same value.
+                        this.updateConfig(value);
+                        onSuccess?.();
+                    }
+                    break;
+                } catch (error) {
+                    if (error?.code === 'CLOCK_CONFLICT' && attempt === 0) continue;
+                    throw error;
+                }
+            }
+        } catch (error) {
+            console.warn('Clock time zone save failed:', error);
+            message = this.clockZoneText('clockZoneSaveFailed', 'Could not save. Please try again.');
+        } finally {
+            view.busy = false;
+            this.renderClockZonePanel();
+            this.showClockZoneError(message);
+        }
     }
 
     // Date words follow an explicit locale in the displayed translation catalog.
@@ -3015,11 +3429,13 @@ class ClockComponent {
      * @returns {string} - Formatted date string
      */
     formatDate(date) {
+        const zone = this.mainTimeZone();
         const fullDate = date.toLocaleDateString(this.getDateLocale(), {
-            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', ...(zone ? { timeZone: zone } : {})
         });
-        const dayOfYear = this.getDayOfYear(date);
-        const weekNumber = this.getWeekNumber(date);
+        const zoned = this.mainZoneFields(date);
+        const dayOfYear = this.getDayOfYear(zoned);
+        const weekNumber = this.getWeekNumber(zoned);
 
         const dayLabel = this.worldClockText('dayOfYear', `Day ${dayOfYear}`, [String(dayOfYear)]);
         const weekLabel = this.worldClockText('weekNumber', `Week ${weekNumber}`, [String(weekNumber)]);
@@ -3058,7 +3474,7 @@ class ClockComponent {
      * @param {Object} newConfig - New clock configuration
      */
     setEnabled(enabled) {
-        if (!enabled) this.invalidateWorldClockCopy();
+        if (!enabled) { this.invalidateWorldClockCopy(); this.closeClockZonePanel(); }
         this.enabled = enabled;
         if (enabled) this.resume();
         else {
@@ -3069,8 +3485,15 @@ class ClockComponent {
 
     updateConfig(newConfig) {
         this.config = { ...this.config, ...newConfig };
+        // Stored clocks omit default zone fields; absence means "cleared".
+        for (const key of ['timeZone', 'sideClocks']) {
+            if (newConfig && !Object.prototype.hasOwnProperty.call(newConfig, key)) delete this.config[key];
+        }
+        this.renderSideClocks();
+        this.renderClockZonePanel();
         this.renderWorldClocks();
         this.updateDisplay();
+        this.positionClockZonePanel();
     }
 }
 

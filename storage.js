@@ -2768,7 +2768,9 @@ class StorageManager {
             return {
                 hour12: has('hour12') ? value.hour12 : this.defaultConfig.clock.hour12,
                 showSeconds: has('showSeconds') ? value.showSeconds : this.defaultConfig.clock.showSeconds,
-                worldClocks: has('worldClocks') ? ClockPreferences.normalize(value.worldClocks) : []
+                worldClocks: has('worldClocks') ? ClockPreferences.normalize(value.worldClocks) : [],
+                ...ClockPreferences.zoneExtras(has('timeZone') ? ClockPreferences.normalizeTimeZone(value.timeZone) : '',
+                    has('sideClocks') ? ClockPreferences.normalize(value.sideClocks) : [])
             };
         } catch (_) {
             const error = new Error('Clock settings could not be safely compared. Your edits are still here; review the stored clock settings before retrying.');

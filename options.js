@@ -26,13 +26,18 @@ let clockFormInitialized = false;
 let worldClockDraft = [];
 let worldClockSaves = 0;
 let worldClockRenderVersion = 0;
+// The main-clock zone and side clocks are edited on the dashboard; Settings
+// carries them through unchanged so its saves never drop them.
+const clockZoneExtras = value => ({...(value?.timeZone ? {timeZone: value.timeZone} : {}),
+    ...(value?.sideClocks?.length ? {sideClocks: value.sideClocks.map(entry => ({...entry}))} : {})});
 const copyClock = value => ({hour12: value.hour12, showSeconds: value.showSeconds,
-    worldClocks: (value.worldClocks || []).map(entry => ({...entry}))});
+    worldClocks: (value.worldClocks || []).map(entry => ({...entry})), ...clockZoneExtras(value)});
 const sameClock = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function clockFormSnapshot(includeWorldClocks = false) {
     return {hour12: document.getElementById('hour12-format')?.checked || false,
         showSeconds: document.getElementById('show-seconds')?.checked !== false,
-        worldClocks: (includeWorldClocks ? worldClockDraft : clockBaseline?.worldClocks || []).map(entry => ({...entry}))};
+        worldClocks: (includeWorldClocks ? worldClockDraft : clockBaseline?.worldClocks || []).map(entry => ({...entry})),
+        ...clockZoneExtras(clockBaseline)};
 }
 function worldClockHasUncommittedWork() {
     return worldClockSaves > 0 || Boolean(document.getElementById('world-clock-zone')?.value ||
@@ -2572,7 +2577,8 @@ function collectFormData(validateSearch = true) {
     // Clock settings
     const hour12 = document.getElementById('hour12-format')?.checked || false;
     const showSeconds = document.getElementById('show-seconds')?.checked !== false;
-    settings.clock = { hour12, showSeconds, worldClocks: (clockBaseline?.worldClocks || []).map(entry => ({...entry})) };
+    settings.clock = { hour12, showSeconds, worldClocks: (clockBaseline?.worldClocks || []).map(entry => ({...entry})),
+        ...clockZoneExtras(clockBaseline) };
     
 
     

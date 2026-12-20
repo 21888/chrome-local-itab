@@ -130,7 +130,8 @@
     const idKey = key => /^l_[a-f0-9]{32}$/.test(key);
     const color = string;
     const configSchema = fields({ schemaVersion: number,
-        clock: fields({ hour12: bool, showSeconds: bool, worldClocks: array(fields({ timeZone: string, label: string }), 100) }),
+        clock: fields({ hour12: bool, showSeconds: bool, worldClocks: array(fields({ timeZone: string, label: string }), 100),
+            timeZone: string, sideClocks: array(fields({ timeZone: string, label: string }), 100) }),
         search: fields({ engine: string, custom: 'url' }), bg: fields({ type: string, value: 'url' }), themePreset: string,
         appearance: fields({ template: string, colorMode: string, customization: fields({ backgroundMode: string, backgroundStart: color, backgroundEnd: color,
             backgroundAngle: number, cardPadding: nullable(number), cardGap: nullable(number), cardRadius: nullable(number), cardOpacity: nullable(number),

@@ -1,0 +1,50 @@
+/* Main-clock time zone picker and the clocks shown beside the main time. */
+/* Sized to its content so the clock column's own alignment places it. */
+.clock-time-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; width: fit-content; max-width: 100%; min-width: 0; }
+#dashboard .time-display[role="button"] { cursor: pointer; border-radius: var(--radius-sm, 8px); transition: background-color .15s ease; }
+#dashboard .time-display[role="button"]:hover { background: var(--glass-bg, rgba(127,127,127,.08)); }
+#dashboard .time-display[role="button"]:focus-visible { outline: 2px solid var(--template-accent, var(--text-primary)); outline-offset: 3px; }
+
+.side-clocks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0 0 0 14px; list-style: none; border-inline-start: 1px solid var(--glass-border); }
+.side-clocks[hidden] { display: none; }
+.side-clock { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 2px; align-items: baseline; text-align: start; line-height: 1.15; }
+.side-clock-time { grid-column: 1; grid-row: 1; color: var(--text-primary); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.side-clock-day { grid-column: 2; grid-row: 1; color: var(--text-secondary); font-size: 10px; font-weight: 600; top: -.6em; }
+.side-clock-label { grid-column: 1 / -1; grid-row: 2; color: var(--text-secondary); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9rem; }
+.clock-zone-label { color: var(--text-secondary); font-size: 12px; letter-spacing: .02em; }
+.clock-zone-label[hidden] { display: none; }
+
+.clock-zone-panel { position: fixed; top: 80px; left: 12px; z-index: 1000; box-sizing: border-box; max-height: calc(100vh - 24px); overflow: auto;
+  width: min(24rem, calc(100vw - 24px)); padding: 12px 14px 14px; border: 1px solid var(--glass-border); border-radius: var(--radius-md, 12px);
+  background: var(--template-surface, var(--bg-secondary, #fff)); color: var(--text-primary); box-shadow: 0 18px 40px rgba(0,0,0,.22);
+  text-align: start; font-size: 13px; line-height: 1.45; letter-spacing: 0; font-weight: 400; }
+.clock-zone-panel[hidden] { display: none; }
+.clock-zone-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.clock-zone-title { margin: 0; font-size: 15px; font-weight: 650; }
+.clock-zone-close { width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; }
+.clock-zone-close:hover { background: var(--glass-bg); color: var(--text-primary); }
+.clock-zone-section { padding: 10px 0 2px; border-top: 1px solid var(--glass-border); margin-top: 8px; }
+.clock-zone-heading { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: none; }
+.clock-zone-current { margin: 0 0 8px; overflow-wrap: anywhere; }
+.clock-zone-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.clock-zone-input { box-sizing: border-box; flex: 1 1 10rem; min-width: 0; min-height: 32px; padding: 5px 8px; border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm, 8px); background: var(--template-surface, var(--bg-secondary)); color: var(--text-primary); font: inherit; }
+.clock-zone-label-input { flex: 1 1 6rem; }
+.clock-zone-button { min-height: 32px; padding: 4px 10px; border: 1px solid var(--glass-border); border-radius: var(--radius-sm, 8px);
+  background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; white-space: nowrap; }
+.clock-zone-button:hover:not(:disabled) { background: var(--glass-bg); }
+.clock-zone-button.primary { background: var(--template-accent, var(--text-primary)); border-color: transparent; color: var(--template-surface, var(--bg-primary, #fff)); }
+.clock-zone-button.primary:hover:not(:disabled) { background: var(--template-accent, var(--text-primary)); filter: brightness(1.08); }
+.clock-zone-button:disabled, .clock-zone-input:disabled { opacity: .5; cursor: default; }
+.clock-zone-section > .clock-zone-button { margin-top: 6px; }
+.clock-zone-panel :is(button, input):focus-visible { outline: 2px solid var(--template-accent, var(--text-primary)); outline-offset: 2px; }
+.clock-zone-list { display: grid; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; }
+.clock-zone-item { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.clock-zone-item-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.clock-zone-item-text strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clock-zone-item-text small { color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.clock-zone-item .clock-zone-button { min-height: 28px; padding: 2px 8px; font-size: 12px; }
+.clock-zone-button.danger { width: 28px; padding: 0; font-size: 16px; }
+.clock-zone-empty { margin: 0 0 8px; color: var(--text-secondary); }
+.clock-zone-empty[hidden], .clock-zone-error[hidden], .clock-zone-button[hidden] { display: none; }
+.clock-zone-error { margin: 8px 0 0; color: #d64545; overflow-wrap: anywhere; }

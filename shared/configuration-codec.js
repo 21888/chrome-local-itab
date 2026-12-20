@@ -233,6 +233,16 @@ class ConfigurationValidator {
             try { worldClocks = ClockPreferences.normalize(settings.clock.worldClocks); }
             catch (_) { invalid('invalid world clocks'); }
         }
+        let sideClocks;
+        if (settings.clock && has(settings.clock, 'sideClocks')) {
+            try { sideClocks = ClockPreferences.normalize(settings.clock.sideClocks); }
+            catch (_) { invalid('invalid side clocks'); }
+        }
+        let clockTimeZone;
+        if (settings.clock && has(settings.clock, 'timeZone')) {
+            try { clockTimeZone = ClockPreferences.normalizeTimeZone(settings.clock.timeZone); }
+            catch (_) { invalid('invalid clock time zone'); }
+        }
         for (const link of settings.links) {
             checkTypes(link, { title: '', url: '', icon: '', category: '' }, 'shortcut');
         }
@@ -299,6 +309,10 @@ class ConfigurationValidator {
 
         const validated = this.validateStoredConfigObject(categories ? { ...settings, categories } : settings);
         if (worldClocks !== undefined) validated.clock.worldClocks = worldClocks;
+        if (sideClocks !== undefined || clockTimeZone !== undefined) {
+            delete validated.clock.timeZone; delete validated.clock.sideClocks;
+            Object.assign(validated.clock, ClockPreferences.zoneExtras(clockTimeZone, sideClocks));
+        }
         if (settings.bg?.type === 'image' && settings.bg.value && !validated.bg.value) invalid('background image data is corrupt or unsupported');
         if (settings.movie?.poster && !validated.movie.poster) invalid('movie poster data is corrupt or unsupported');
         if (settings.search?.custom?.trim() && !validated.search.custom) invalid('custom search URL is invalid');
@@ -494,7 +508,8 @@ class ConfigurationValidator {
         return {
             hour12: typeof value.hour12 === 'boolean' ? value.hour12 : this.defaultConfig.clock.hour12,
             showSeconds: typeof value.showSeconds === 'boolean' ? value.showSeconds : this.defaultConfig.clock.showSeconds,
-            worldClocks: ClockPreferences.safe(value.worldClocks)
+            worldClocks: ClockPreferences.safe(value.worldClocks),
+            ...ClockPreferences.zoneExtras(ClockPreferences.safeTimeZone(value.timeZone), ClockPreferences.safe(value.sideClocks))
         };
     }
 
