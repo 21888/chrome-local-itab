@@ -2,599 +2,245 @@
 
 [简体中文](README.md) · [English](README.en.md) · [Español](README.es-ES.md)
 
-一个以本地数据为中心的 Chrome 新标签页。把搜索、常用网站和自己的小看板放在一处，让每次打开新标签页都简洁、顺手。
+一个以本地数据为中心的 Chrome 新标签页：搜索、常用网站和自己的小看板放在一处，打开即用。
 
-**离线优先 · 分类快捷方式 · 自定义布局 · 可选同步与备份**
+**离线优先 · 分类快捷方式与分组 · 二十一种模版 · 本地 AI 资料库 · 可选同步与备份**
 
-无需构建，也无需注册 Local iTab 账号。时钟、快捷方式管理、本地图片和手动填写的卡片可离线使用；网络搜索、打开网站和可选云端功能需要网络。
+无需构建，也无需注册账号。时钟、快捷方式、本地图片和手动填写的卡片都可离线使用；网络搜索、打开网站和可选的云端 / 模型功能才需要联网。
 
 [界面预览](#preview) · [安装](#install) · [功能](#features) · [隐私与备份](#privacy) · [开发](#development)
-
-**本地 AI 工作流：** 管理提示词和正文版本，审阅变量预览，保存并回看精确关联的结果。可选连接自己的模型服务，审阅接口与完整提示词后手动发送，再决定是否保存回复。[使用流程](#local-ai)
 
 <a id="preview"></a>
 
 ## 界面预览
 
-### 当前界面 · 1.1.162
+1.1.162 实拍（Chrome for Testing，1440 × 900，未裁切修饰；快捷方式为合成示例）。
 
-2026-12-10 使用 1.1.162 运行包，在独立的 Chrome for Testing 配置中拍摄（1440 × 900，未裁切或修饰）。快捷方式与分组均为合成示例，图标为内置字母图标。
+| 中文浅色 | 英文深色 |
+| --- | --- |
+| ![1.1.162 中文浅色首页：分类、搜索与包含分组的快捷方式网格](docs/screenshots/release-1.1.162/dashboard-light-zh.png) | ![1.1.162 英文深色首页](docs/screenshots/release-1.1.162/dashboard-dark-en.png) |
+| ![1.1.162 中文浅色：展开的 Docs 快捷方式分组](docs/screenshots/release-1.1.162/group-light-zh.png) | ![1.1.162 英文深色：展开的 Docs 快捷方式分组](docs/screenshots/release-1.1.162/group-dark-en.png) |
 
-**首页 · 中文浅色**：分类侧栏、时钟、搜索与快捷方式网格；Docs 和 Music 是快捷方式分组。
-
-![1.1.162 中文浅色首页：分类、搜索与包含分组的快捷方式网格](docs/screenshots/release-1.1.162/dashboard-light-zh.png)
-
-**快捷方式分组 · 中文浅色**：点击分组即可展开其中的网站；把快捷方式拖到一起即可建组，也可把网站拖出来。
-
-![1.1.162 中文浅色：展开的 Docs 快捷方式分组](docs/screenshots/release-1.1.162/group-light-zh.png)
-
-**首页 · 英文深色**：界面跟随系统切换浅色与深色。
-
-![1.1.162 英文深色首页](docs/screenshots/release-1.1.162/dashboard-dark-en.png)
-
-**快捷方式分组 · 英文深色**
-
-![1.1.162 英文深色：展开的 Docs 快捷方式分组](docs/screenshots/release-1.1.162/group-dark-en.png)
-
-[截图来源与文件校验](docs/screenshots/release-1.1.162/capture-metadata.json)
+上排为首页（分类侧栏、时钟、搜索与快捷方式网格），下排为展开的快捷方式分组。界面跟随系统切换浅色 / 深色。[截图来源与校验](docs/screenshots/release-1.1.162/capture-metadata.json)
 
 <details>
-<summary>早期工作空间、功能与模版实拍</summary>
+<summary>历史版本截图（模版、AI 资料库、工作空间、小工具）</summary>
 
-### 历史界面 · 1.1.118
+以下截图保留各自拍摄时的版本，不代表当前界面。每组的拍摄条件见对应的来源记录。
 
-2026-10-13 使用正式 1.1.118 运行包，在独立的 Linux Chrome for Testing 中拍摄。以下四张是原始全屏截图，100% 浏览器缩放，保留浏览器提示，未裁切、重绘或美化；1364 × 1024 是图片尺寸，不代表已测固定手机视口。界面语言按图注标明，工作空间与正文均为合成示例，其中使用英文示例名称和文字。
+**1.1.118 · 首页、发现网站、本地提示词审阅、AI 收藏** · [来源](docs/screenshots/release-1.1.118/capture-metadata.json)
 
-**首页 · 中文浅色**：新版 L 标志、紧凑工具栏与演示工作空间的五个快捷方式同屏显示。
+![1.1.118 中文浅色首页](docs/screenshots/release-1.1.118/dashboard-light-zh.jpg)
+![1.1.118 中文网站发现](docs/screenshots/release-1.1.118/navigation-overview-light-zh.jpg)
+![1.1.118 中文本地提示词审阅](docs/screenshots/release-1.1.118/ai-context-local-review-light-zh.jpg)
+![1.1.118 英文深色收藏标签筛选](docs/screenshots/release-1.1.118/collections-tags-dark-en.jpg)
 
-![1.1.118 中文浅色首页：演示工作空间与五个完整快捷方式卡片](docs/screenshots/release-1.1.118/dashboard-light-zh.jpg)
+**1.1.35 / 1.1.36 · 提示词版本比较与结果草稿** · [比较验收](docs/qa/prompt-version-comparison/native-acceptance.md) · [草稿验收](docs/qa/exact-version-result-draft/native-acceptance.md)
 
-**发现网站 · 中文浅色**：全目录分类计数与用途、所在地、公司和费用筛选。
+![提示词版本比较](docs/qa/prompt-version-comparison/diff-light.jpg)
+![精确版本结果草稿](docs/qa/exact-version-result-draft/unsaved-exact-v1-review.jpg)
 
-![1.1.118 中文网站发现：分类数量、筛选和网站卡片](docs/screenshots/release-1.1.118/navigation-overview-light-zh.jpg)
+**1.1.22 发布前 · 独立工作空间** · [验收范围](docs/workspaces-native-validation.md) · [来源](docs/qa/workspaces-native/captures.json)
 
-**本地提示词审阅 · 中文浅色**：资料与问题/完整提示词以双栏同屏显示；未调用模型，也没有生成回答。
-
-![1.1.118 中文本地提示词审阅：合成资料与完整提示词，未发送请求](docs/screenshots/release-1.1.118/ai-context-local-review-light-zh.jpg)
-
-**AI 收藏 · 英文深色**：按 study 标签精确筛选，查看合成摘录和批注。
-
-![1.1.118 英文深色收藏：study 标签筛选、摘录和批注](docs/screenshots/release-1.1.118/collections-tags-dark-en.jpg)
-
-[截图来源与文件校验](docs/screenshots/release-1.1.118/capture-metadata.json) · [对应正式版本](https://github.com/21888/chrome-local-itab/releases/tag/v1.1.118)
-
-
-以下保留各自拍摄时的版本、来源和验收范围。
-
-### 提示词版本比较与结果草稿
-
-以下为 2026-10-11 云端 Linux Chrome for Testing 的原始英文界面截图，仅含独立合成数据。版本比较拍自 1.1.35；未保存的精确版本结果草稿拍自 1.1.36。它们记录各自拍摄时的界面与验收范围，不代表当前版本或所有设备的完整验收。
-
-![提示词版本比较：逐行查看移除、添加和保留的原文](docs/qa/prompt-version-comparison/diff-light.jpg)
-![精确版本结果草稿：新标签页显示版本关联，正文仍为空且未保存](docs/qa/exact-version-result-draft/unsaved-exact-v1-review.jpg)
-
-[版本比较验收与限制](docs/qa/prompt-version-comparison/native-acceptance.md) · [结果草稿验收与限制](docs/qa/exact-version-result-draft/native-acceptance.md)
-
-
-### 历史工作空间功能实拍 · 1.1.22 发布前验收
-
-2026-10-10，云端 Linux 原生 Chrome 的真实截图，使用独立合成数据。拍摄运行源为 1.1.21 加完整工作空间功能的冻结候选；当时本地 1.1.22 候选仅变更版本号，尚未推送，未把旧图标注成发布后截图。以下为原始图像，未重绘。
-
-![浅色 Folio：独立工作空间与快捷方式](docs/qa/workspaces-native/screenshots/05-folio-workspace-bar.jpg)
+![浅色 Folio：独立工作空间](docs/qa/workspaces-native/screenshots/05-folio-workspace-bar.jpg)
 ![浅色设置：工作空间管理与回收站](docs/qa/workspaces-native/screenshots/15-workspace-manager-light.jpg)
 ![深色首页：独立工作空间](docs/qa/workspaces-native/screenshots/16-workspace-dashboard-dark.jpg)
-
-<details><summary>窄窗口和键盘焦点</summary>
-
-![510 像素原生窗口：深色工作空间选择器与焦点](docs/qa/workspaces-native/screenshots/18-workspace-picker-dark-narrow.jpg)
-
-</details>
-
-[真实验收与未测范围](docs/workspaces-native-validation.md) · [截图来源与校验](docs/qa/workspaces-native/captures.json)
-
-### 发布版实拍 · 1.1.14
-
-2026-10-10 使用已发布的 1.1.14 运行包，在独立 Chrome 配置中拍摄。以下两张为英文界面的原始全屏截图，未裁切、缩放或重绘；新标签页的五个网站由「创建入门配置」生成，仅作示例。自动更新检查、在线图标和同步保持默认关闭，未登录账号。
-
-**版本与更新 · 浅色**：显示已安装版本、默认关闭的检查选项，以及设置与倒计时的备份导航入口。
-
-![1.1.14 英文浅色：版本与更新、备份提醒和两个导出导航入口](docs/screenshots/release-1.1.14/updates-backup-light-en.jpg)
-
-**新标签页 · 深色**：英文默认分类、五个入门示例网站与本地字母 / 表情图标。
-
-![1.1.14 英文深色新标签页：本地化分类与入门示例网站](docs/screenshots/release-1.1.14/newtab-dark-en.jpg)
-
-[发布包](https://github.com/21888/chrome-local-itab/releases/tag/v1.1.14) · [截图来源与文件校验](docs/screenshots/release-1.1.14/capture-metadata.json) · [备份导航验收范围](docs/upgrade-backup-navigation-validation.md)
-
-<details>
-<summary>历史功能与模版实拍（不同开发阶段）</summary>
-
-这些历史示例保留各自的版本与裁切记录，不代表全部拍自 1.1.14。
-
-以下为不同功能阶段拍摄的真实扩展截图。模版预览采用英文界面和中文示例分类；功能截图的界面语言见各节说明。网站选择、图标与卡片内容仅作展示；天气、热榜和电影卡片均为手动填写的示例，不是实时数据。
-
-[窄屏模板、焦点间距与升级保留验收](docs/narrow-template-and-upgrade-validation.md)
-
-### 历史操作实拍 · 1.1.7 撤销完成与科学记数法
-
-误点完成后可立即“撤销完成”，恢复任务但不会自动重新置顶；现有草稿和筛选会保留。计算器现在接受科学记数法结果再次参与计算，例如 `=1e-7*2`。以下为 1.1.7 开发版原始桌面截图，保留浏览器边框，未裁切或重绘。
-
-<details>
-<summary>查看中文 / 英文深色待办和浅色计算器实拍</summary>
-
-![中文深色待办：撤销完成](docs/screenshots/completion-calculator-1.1.7/tasks-undo-dark-zh.jpg)
-
-![英文深色待办：保留草稿与筛选并撤销完成](docs/screenshots/completion-calculator-1.1.7/tasks-undo-dark-en.jpg)
-
-![英文浅色计算器：科学记数法结果再次计算](docs/screenshots/completion-calculator-1.1.7/calculator-scientific-light-en.jpg)
-
-[截图来源记录](docs/screenshots/completion-calculator-1.1.7/capture-metadata.json)
-
-</details>
-
-### 历史功能实拍 · 1.1.7 待办与专注
-
-置顶的“下一件事”可以直接完成，不必展开长列表。专注分钟数尚未保存时，“开始”会暂时禁用；保存只更新时长，不会自动启动计时。以下为 1.1.7 开发版真实截图，示例任务为英文：浅色图是中文界面的已保存 30 分钟状态；深色局部图显示未保存的 30 分钟输入与原有 25 分钟计时。
-
-![中文浅色：置顶待办直接完成与已保存的专注时长](docs/screenshots/tasks-focus-1.1.7/tasks-focus-light-zh.png)
-
-![英文深色：未保存分钟数时显示保存按钮并禁用开始](docs/screenshots/tasks-focus-1.1.7/tasks-focus-draft-dark-en.png)
-
-[截图来源与裁切记录](docs/screenshots/tasks-focus-1.1.7/capture-metadata.json) · [待办验收范围](docs/tasks-pinned-completion-validation.md) · [专注草稿保护](docs/focus-duration-draft-validation.md)
-
-### 历史操作实拍 · 网站菜单
-
-每个网站卡片现在都有常显的“⋯”按钮，打开、编辑、删除和排序集中在同一个菜单中，也支持键盘操作。下图为英文界面、六个测试网站的真实截图；仅裁切，没有重绘。
-
-![历史浅色宽屏：网站更多操作菜单](docs/screenshots/shortcut-menu/more-light-wide.png)
-
-<details>
-<summary>查看深色窄屏菜单</summary>
-
-![深色窄屏：靠近边缘的网站菜单仍位于可见区域](docs/screenshots/shortcut-menu/more-dark-narrow.png)
-
-</details>
-
-[操作说明与验收范围](docs/shortcut-order.md) · [截图版本和裁切记录](docs/screenshots/shortcut-menu/capture-metadata.json)
-
-**A「澄明」· 浅色 · 网格布局**
-
-![Local iTab A 澄明浅色模版：分类快捷方式、搜索与时钟](docs/screenshots/clarity-light-grid.png)
-
-### 历史模版实拍 · 十二种扩展样式 · 浅色 / 深色
-
-以下为十二种扩展模版在当时版本中的真实界面截图：同一份 18 个网站的示例配置，英文界面、中文分类。仅裁去浏览器顶部测试提示和底部浏览器栏，没有重绘界面。图片展示截取时可见的页面区域，较长内容可向下滚动；天气等卡片为手动示例，不是实时数据。
-
-以下总览是现有真实截图缩小排列的缩略图拼图；单张截图与裁切来源记录见链接。
-
-![十二种新增模版浅色总览，按编排、留白、工作室、终端、棱镜、书架、地平线、条理、草间、蓝图、层台、专栏排列](docs/screenshots/templates/overview-light.png)
-
-![十二种新增模版深色总览，与浅色图采用相同顺序](docs/screenshots/templates/overview-dark.png)
-
-[查看 24 张独立截图与模版说明](docs/template-gallery.zh-CN.md#截图画廊) · [截图来源与裁切记录](docs/screenshots/templates/capture-manifest.json)
-
-<details>
-<summary>更多模版与功能实拍</summary>
-
-### 历史功能实拍
-
-使用示例数据拍摄的实际界面（英文控件）；仅裁切画面，未重绘。待办图片聚焦卡片区域，其余图片展示当时可见的页面区域；部分内容需要滚动查看。
-
-**本地待办与专注计时器 · 浅色 / 深色**：浅色图展示 `review` 筛选后的单条匹配与清除按钮；深色图展示未筛选的两条待办。
-
-![浅色待办卡片：筛选出一条匹配，旁边为专注计时器](docs/screenshots/current-features/tasks-filter-light.png)
-
-![深色待办卡片：未筛选的两条待办与专注计时器](docs/screenshots/current-features/tasks-filter-dark.png)
-
-**本地计算器**：在搜索框输入 `=(12+3)/2`，显示结果 `7.5`。
-
-![搜索框中的本地计算结果](docs/screenshots/current-features/calculator.png)
-
-**书签导入预览**：保存前查看新增数量、文件夹映射和隐私设置。
-
-![书签 HTML 导入预览及确认按钮](docs/screenshots/current-features/bookmark-preview.png)
-
-[原始截图、版本与裁切记录](docs/screenshots/current-features/capture-manifest.json)
-
-### 原有 A / B / C 模版与自由布局
-
-**B「墨序」· 深色 · 按分类网格展示**
-
-![Local iTab B 墨序深色模版：快捷方式按真实分类分组](docs/screenshots/graphite-dark-grid.png)
-
-**C「拾页」· 浅色 · 按分类网格展示**
-
-![Local iTab C 拾页浅色模版：首屏两个分类分组及示例天气、热榜卡片](docs/screenshots/folio-light-grid.png)
-
-**A「澄明」· 深色 · 网格布局**
-
-![Local iTab A 澄明深色模版：同一份示例配置](docs/screenshots/clarity-dark-grid.png)
-
-**B「墨序」· 浅色 · 按分类网格展示**
-
-![Local iTab B 墨序浅色模版：快捷方式按真实分类分组](docs/screenshots/graphite-light-grid.png)
-
-**C「拾页」· 深色 · 按分类网格展示**
-
-![Local iTab C 拾页深色模版：首屏两个分类分组及示例天气、热榜卡片](docs/screenshots/folio-dark-grid.png)
-
-**A「澄明」· 浅色 · 自由布局（不吸附网格）**
-
-![Local iTab A 澄明浅色自由布局：GitHub 拖动后的位置与已保存状态](docs/screenshots/free-layout.png)
-
-</details>
-
-</details>
+![510 像素窄窗口：工作空间选择器](docs/qa/workspaces-native/screenshots/18-workspace-picker-dark-narrow.jpg)
+
+**1.1.14 · 版本与更新、新标签页** · [来源](docs/screenshots/release-1.1.14/capture-metadata.json)
+
+![1.1.14 版本与更新](docs/screenshots/release-1.1.14/updates-backup-light-en.jpg)
+![1.1.14 深色新标签页](docs/screenshots/release-1.1.14/newtab-dark-en.jpg)
+
+**十二种扩展模版 · 浅色 / 深色总览** · [24 张独立截图](docs/template-gallery.zh-CN.md#截图画廊) · [来源](docs/screenshots/templates/capture-manifest.json)
+
+![十二种模版浅色总览](docs/screenshots/templates/overview-light.png)
+![十二种模版深色总览](docs/screenshots/templates/overview-dark.png)
+
+**A 澄明 / B 墨序 / C 拾页 · 原有模版与自由布局**
+
+![A 澄明浅色](docs/screenshots/clarity-light-grid.png)
+![A 澄明深色](docs/screenshots/clarity-dark-grid.png)
+![B 墨序浅色](docs/screenshots/graphite-light-grid.png)
+![B 墨序深色](docs/screenshots/graphite-dark-grid.png)
+![C 拾页浅色](docs/screenshots/folio-light-grid.png)
+![C 拾页深色](docs/screenshots/folio-dark-grid.png)
+![A 澄明自由布局](docs/screenshots/free-layout.png)
+
+**小工具（1.1.7 前后）** · [待办 / 专注](docs/screenshots/tasks-focus-1.1.7/capture-metadata.json) · [撤销完成 / 计算器](docs/screenshots/completion-calculator-1.1.7/capture-metadata.json) · [功能截图](docs/screenshots/current-features/capture-manifest.json) · [网站菜单](docs/screenshots/shortcut-menu/capture-metadata.json)
+
+![待办与专注](docs/screenshots/tasks-focus-1.1.7/tasks-focus-light-zh.png)
+![未保存专注时长](docs/screenshots/tasks-focus-1.1.7/tasks-focus-draft-dark-en.png)
+![撤销完成（中文）](docs/screenshots/completion-calculator-1.1.7/tasks-undo-dark-zh.jpg)
+![撤销完成（英文）](docs/screenshots/completion-calculator-1.1.7/tasks-undo-dark-en.jpg)
+![计算器科学记数法](docs/screenshots/completion-calculator-1.1.7/calculator-scientific-light-en.jpg)
+![浅色待办筛选](docs/screenshots/current-features/tasks-filter-light.png)
+![深色待办](docs/screenshots/current-features/tasks-filter-dark.png)
+![搜索框本地计算](docs/screenshots/current-features/calculator.png)
+![书签导入预览](docs/screenshots/current-features/bookmark-preview.png)
+![网站更多操作菜单](docs/screenshots/shortcut-menu/more-light-wide.png)
+![深色窄屏网站菜单](docs/screenshots/shortcut-menu/more-dark-narrow.png)
+
+**便笺导入、月历、倒计时** · [便笺](docs/screenshots/scratchpad-import/capture-metadata.json) · [月历](docs/screenshots/month-calendar/capture-metadata.json) · [倒计时](docs/screenshots/countdown/capture-metadata.json)
+
+![便笺 TXT 导入（浅色）](docs/screenshots/scratchpad-import/scratchpad-import-light-wide.png)
+![便笺 TXT 导入（深色）](docs/screenshots/scratchpad-import/scratchpad-import-dark-wide.png)
+![月历浅色宽窗口](docs/screenshots/month-calendar/calendar-light-wide.png)
+![月历深色窄窗口](docs/screenshots/month-calendar/calendar-dark-narrow.png)
+![倒计时浅色](docs/screenshots/countdown/countdown-en-light-wide.png)
+![倒计时深色](docs/screenshots/countdown/countdown-en-dark-wide.png)
 
 </details>
 
 <a id="install"></a>
 
-## 安装与开始使用
+## 安装
 
-1. 下载并解压仓库源码，或克隆本仓库。源码可以直接加载，不需要运行构建命令。
-2. 在 Chrome 地址栏打开 `chrome://extensions/`，开启「开发者模式」。
-3. 点击「加载已解压的扩展程序」，选择**直接包含 `manifest.json` 的文件夹**，通常是 `chrome-local-itab/` 或下载后解压得到的仓库目录。不要选择 ZIP 文件或它的上级目录。
-4. 打开新标签页，添加常用网站，再进入设置调整外观、搜索和模块。
+1. 下载并解压仓库源码（或克隆本仓库），无需构建。
+2. 打开 `chrome://extensions/`，开启「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选择**直接包含 `manifest.json` 的文件夹**（不要选 ZIP 或上级目录）。
+4. 打开新标签页，添加常用网站，再到设置里调整外观、搜索和模块。
 
-运行环境为支持 Manifest V3 的 Chrome。快捷方式与布局的并发写入保护还使用 `navigator.locks`；相关浏览器 API 不可用时，这些写入会失败并显示错误。
+需要支持 Manifest V3 和 `navigator.locks` 的 Chrome。
 
-**备份提醒：** 配置 JSON 和 Drive 快照不包含待办、专注计时器、便签或倒计时。已保存的个人模块可通过[完整本地备份](docs/complete-backup.zh-CN.md)迁移，独立导出仍可使用；未保存草稿和专注会话不可迁移。世界时钟偏好属于配置。卸载或清理数据前，请按[迁移清单](docs/migration.zh-CN.md)保存所需副本。
+### 升级已有的解压安装
 
-### 已有解压安装如何升级
+1. 保存所有页面中的编辑，下载一份[完整本地备份](docs/complete-backup.zh-CN.md)。
+2. 从 GitHub Release 下载运行文件 ZIP，**解压覆盖到最初加载的那个文件夹**。不要移除扩展，也不要另外加载新目录：目录变了扩展身份可能随之改变，原数据就读不到了。
+3. 在 `chrome://extensions/` 点 Local iTab 的「重新加载」，再刷新已打开的新标签页和设置页。
 
-1. 先保存所有打开页面中的编辑，并下载[完整本地备份](docs/complete-backup.zh-CN.md)，选择需要的已保存模块。普通设置 JSON 和 Drive 快照不包含个人模块。尚无完整备份的旧版请使用原有独立导出，并手动记录专注偏好；未保存草稿和计时会话不可迁移。便笺请从包含要保留文本的原标签页导出，尤其是未保存或冲突草稿。
-2. 从 GitHub Release 下载运行文件 ZIP，解压后将文件替换到**最初加载的固定文件夹内**，保持 `manifest.json` 位于该目录根部。不要移除扩展，也不要把新解压目录作为另一扩展加载；更换目录可能改变扩展身份，导致原数据无法访问。
-3. 在 `chrome://extensions/` 找到 Local iTab 并点击「重新加载」，再刷新已打开的新标签页和设置页，确认安装版本及原有数据。
-
-详见[版本检查、独立备份入口与更新步骤](docs/version-updates.md)。更新检查不会自动下载、替换文件或重新加载。
+「设置 → 隐私 → 版本与更新」可手动（或每天至多一次）检查 GitHub 新版本，但不会自动下载或安装。[版本检查与更新步骤](docs/version-updates.md)
 
 <a id="features"></a>
 
-## 主要功能
+## 功能
+
+### 新标签页
+
+- **搜索与直达**：Google、Bing、DuckDuckGo 或自定义模板（`%s` 代表关键词），也可直接输入网址。
+- **本地计算器**：在搜索框以 `=` 开头，例如 `=(12+3)/2` → `7.5`。支持科学记数法、`×÷−`，可复制结果、续算，并保留本页最近 5 次记录；不联网、不保存。使用 JavaScript 浮点数（`=0.1+0.2` 得 `0.30000000000000004`），不适合精确财务计算；不支持百分比、变量或单位换算。[使用流程](docs/calculator-native-flow-validation.md)
+- **分类快捷方式**：按分类筛选网站；网格（可拖拽排序）、自由摆放或吸附网格三种布局。每个网站都有「⋯」菜单，删除可撤销。[网站菜单与排序](docs/shortcut-order.md) · [撤销删除](docs/shortcut-undo.md)
+- **快捷方式分组**：在网格布局中把一个网站拖到另一个上即可建组，也可把网站拖出来或拖进已有分组。
+- **自动获取图标**：直接读取网站声明的图标（局域网地址也可以），需按网站授权。
+- **发现网站**：内置 149 个网站、18 个分类，可搜索、筛选、复核来源后批量添加，浏览过程不联网。[网站库说明](docs/navigation-library.md)
+- **查找已保存的网站**：在当前或全部工作空间里按标题、地址、分类查找。[说明](docs/shortcut-finder.zh-CN.md)
+- **书签导入 / 导出**：预览并追加 Chrome、Edge、Firefox 的书签 HTML；也可把网站导出为书签 HTML。[导入](docs/bookmark-import.zh-CN.md) · [导出](docs/bookmark-export.md)
+
+### 外观与布局
+
+- **二十一种模版**，均有浅色 / 深色；可以先用真实内容试看，再决定是否应用。切换模版只改外观，不动网站和数据。[模版说明](docs/template-gallery.zh-CN.md) · [试看](docs/template-live-preview.md) · [新增六种布局](docs/dashboard-template-expansion.md)
+- **卡片顺序与宽度**：自定义卡片顺序，或使用 1–4 列宽的自定义网格。[说明](docs/dashboard-card-layout.md#中文)
+- **背景与样式**：模版背景、纯色或本地图片；列数、间距、图标和标题样式均可调整，模块可按需显示或隐藏。
+- **设置搜索**：在六个设置标签页里查找设置项。[说明](docs/settings-search.md#中文)
+
+### 时钟、日历与倒计时
+
+- **主时钟时区**：点击首页时间可切换主时钟的时区，并在时间旁边最多再加四个时钟。
+- **世界时钟卡片**：最多四个时区，完全离线；「比较时间」可拖动滑块、按 24 小时前后翻看，或输入本地时间预览，并复制比较摘要。[使用说明](docs/world-clocks.zh-CN.md) · [时间输入](docs/world-clock-time-entry-validation.md)
+- **月历**：点时钟下方的「日历」查看月份，内置日期间隔计算。[月历指南](docs/month-calendar.zh-CN.md)
+- **倒计时**：为一个里程碑显示剩余 / 已过天数，可按「从今天起 N 天」填日期，可复制、导出文本。[说明](docs/local-countdown.zh-CN.md)
+
+### 效率工具（默认关闭，在「模块显示」中开启）
+
+- **待办**：添加、编辑、筛选、置顶「下一件事」、调整顺序，批量添加 / 完成 / 重新打开 / 恢复，复制原文；误操作可撤销。[待办使用说明](docs/local-tasks.zh-CN.md)
+- **专注计时器**：默认 25 / 5 分钟，可设 1–180 分钟；显示进度和预计结束时间，全部手动开始，无通知、无联网。[进度](docs/focus-stage-progress-validation.md) · [预计结束](docs/focus-expected-end-validation.md)
+- **便签**：自动保存在本设备，多标签页冲突时保留草稿；支持查找、行数统计、复制选区，以及 TXT 导入 / 导出。[便签说明](docs/local-scratchpad.zh-CN.md)
+- **轻量卡片**：天气、热榜、电影、一句话。内容由你手动维护，不会自动抓取实时数据。
 
 <a id="local-ai"></a>
 
-### 本地 AI 资料库：从提示词到已保存结果
+### 本地 AI 资料库
 
-提示词库与 AI 收藏是当前设备上的两份资料库，由所有工作空间共用。默认不调用模型或上传内容。可选的[模型运行流程](docs/ai-model-workflow.md)允许选择兼容 OpenAI 的 HTTPS 接口，单独授予该地址权限、审阅完整内容后手动发送；服务商可能收费。密钥仅暂存于对话框且不会进入存储或备份，回复需手动保存。
+提示词库和 AI 收藏保存在当前设备，所有工作空间共用。**默认不调用任何模型、不上传内容**。
 
-1. **保存模板，审阅预览。** 在提示词库中新建标题和正文，按需加分类、标签和 `{{变量}}`，需要保留时再明确保存。新建未保存草稿也可主动预览、填写变量并复制，无需先保存。修改任意草稿字段、切换提示词、关闭或开始保存会清除临时变量；保存仍保留模板占位符。正文修改保存后保留版本历史。[提示词库指南](docs/prompt-library.zh-CN.md)
-2. **选择要使用的版本。** 历史中的版本行仅查看正文；点击「使用此版本」才切换可用预览，「返回当前版本」明确切回。各确切版本的变量值独立保留在当前标签页，刷新或关闭后消失，不进入正文、历史或备份。「清空变量值」会清除使用中及当前版本的值并返回当前版本。可在历史中选择两个已保存版本作逐行比较，查看添加、移除、未变内容与换行摘要；比较不恢复或修改正文。也可用所选正文「从此正文版本新建草稿」，元数据来自当前已保存提示词，保存后成为独立条目。[历史预览](docs/prompt-history-preview.md) · [版本比较](docs/prompt-version-comparison.md) · [历史正文新建草稿](docs/prompt-history-draft.md)
-3. **审阅摘录后填入变量。** 选择一条未归档的已保存收藏，核对完整正文和将被替换的旧值，再明确替换这个变量。仅填入所审阅的正文，注释、来源和工具说明不会一起带入；模板和其他变量不变。[摘录填入说明](docs/prompt-excerpt-variables.md#中文)
-4. **手动保存结果并关联精确版本。** 从实际使用中的预览点击「为此版本保存结果」，在新标签页打开带版本关联的空白、未保存收藏草稿。填入结果正文、核对关联并明确保存；不会读取剪贴板或预填结果。也可在收藏编辑器中选择提示词及精确版本，审阅后应用关联再保存。预览及历史中的已保存结果列表只显示精确关联该提示词和版本的未归档收藏，不跟随最新版、不作质量排序；卡片在新标签页打开。[收藏指南](docs/ai-collections.zh-CN.md) · [精确关联结果](docs/prompt-linked-results.md#中文) · [新建结果草稿](docs/releases/1.1.36.md)
-5. **再次找到需要的内容。** 新标签页的统一搜索匹配已保存提示词与收藏的标题、正文、标签，以及收藏注释；可按类型筛选。关闭后重开会保留本页的关键词和类型并重新读取数据；「清除」只清关键词，刷新页面才重置两者。[搜索范围](docs/ai-library-search.md)
+1. **提示词库**：保存标题、正文、分类、标签和 `{{变量}}`；正文有版本历史，可逐行比较两个版本，或从历史版本新建草稿。[提示词库指南](docs/prompt-library.zh-CN.md) · [版本比较](docs/prompt-version-comparison.md)
+2. **填入变量**：手动填写，或把一条已保存收藏的正文审阅后填入。变量值只在本页临时保留。[摘录填入](docs/prompt-excerpt-variables.md#中文)
+3. **保存结果**：把结果存为 AI 收藏，并关联到它所用的那个提示词版本；可以并排对比同一版本的多条结果。[收藏指南](docs/ai-collections.zh-CN.md) · [精确关联结果](docs/prompt-linked-results.md#中文)
+4. **再次查找**：在新标签页统一搜索提示词和收藏。[搜索范围](docs/ai-library-search.md)
 
-提示词库也可在「本页排序」选择「默认顺序」或「标题升序」。标题按当前中英文语言不区分大小写、数字自然排序，等价标题以 ID 稳定排列；标题模式不强制收藏置顶。它对当前筛选的全部匹配项生效，保留详情、未保存草稿、变量和历史；清筛选/刷新数据保留选择，重载页面恢复默认。[范围与合成验证](docs/prompt-title-sort-validation.md#中文)
+收藏还支持：网页右键把选中文字存为草稿（[说明](docs/selection-capture.md)）、摘录版本历史并排阅读（[说明](docs/collection-history-reading.md#中文)）、把筛选结果导出为 Markdown 合集（[说明](docs/collection-result-markdown-validation.md#中文)）、导入 / 恢复独立收藏 JSON（[说明](docs/collection-json-import.md#中文)）。
 
-收藏页侧栏的「本页排序」默认「最近更新」，也可选择「最早保存」，按收藏记录首次保存时间排列；修改批注不会改变首次保存时间，这不是正文历史版本排序。排序与搜索、类型、工具、标签及归档筛选组合，仅重排列表，保留当前详情和未保存草稿。清除筛选或刷新已保存数据保留选择，重新加载页面恢复默认；审阅对话框或正文修订进行中暂不切换。[排序范围与验证边界](docs/collection-saved-sort-validation.md#中文)
+**AI 资料问答**：选中收藏摘录或便笺，写好问题，先在本地生成完整提示词审阅并复制，可直接粘贴到外部 AI 使用，不需要配置任何接口。外部 AI 返回的任务 JSON 也可以粘贴回来，逐条确认后加入待办。[流程与隐私边界](docs/ai-context-workflow.md) · [外部任务 JSON](docs/ai-context-external-tasks.md)
 
-在带精确版本关联的未归档收藏详情中，点击「对比已保存结果」，再明确选择关联相同提示词 ID 和版本 ID 的另一条已保存结果。两条当前正文按字面并排显示（窄屏堆叠），显示标题、工具说明和正文相同提示，不评分或排名。草稿、已归档条目、其他版本和恢复快照不参与。关联提示词缺失时仍可按已保存的 ID 比较，并提示来源可用性。对比只读，不联网；收藏数据刷新、写入或读取失败会清空对比，需关闭后重新打开并选择，不自动替换候选。
+**可选：连接自己的模型**。支持兼容 OpenAI 接口的 HTTPS 服务。每次都会先展示接口地址和完整请求，单独授权该地址后再手动发送；密钥只暂存在对话框中，不写入存储或备份，服务商可能收费。
 
-未关联提示词的上下文答案和手动摘录也可使用「手动对照任意收藏摘录」。明确选择另一条当前未归档收藏，逐项查看原样正文、各自来源与正文版本；不假定输入或模型相同。原精确提示词对比保持独立，读取失败或数据变化后需重新选择。[手动收藏对照](docs/manual-saved-excerpt-comparison.md#中文)
+- [模型运行流程](docs/ai-model-workflow.md)：可选逐步显示回答，回答需手动保存。
+- [对比模型](docs/ai-model-comparison.md)：同一份提示词发给一至两个连接，并排比较。
+- [审核式提示词优化](docs/ai-prompt-refinement.md)：比较优化建议，确认接受后保存为新版本。
 
-「摘录版本历史」中的「并排阅读两个已保存正文版本」可分别选择同一收藏的两个历史版本，默认最近两版，并显示序号、日期、精确版本 ID 与当前标记。仅并排阅读纯文本，不做逐行增删对比，不恢复或保存正文。[历史阅读与验证边界](docs/collection-history-reading.md#中文)
+### 工作空间
 
-可从网页右键菜单将所选文字送入新的未保存收藏草稿，审阅后再保存；来源网址默认不包含，启用后去除查询参数和片段。浏览器可能改变原文换行。[所选文本审阅](docs/selection-capture.md)
-
-收藏列表旁的「将筛选结果导出为 Markdown 合集」会导出当前搜索、类型、工具、精确标签及已保存/已归档范围内的全部匹配记录，顺序沿用本页排序，不限于屏幕可见内容。先审阅条数、范围、排序和完整输出，再明确下载；正在编辑时仍只导出已保存值，保留草稿。合集始终排除来源网址、上下文快照、历史、恢复副本和关联提示词正文，但正文与注释可能含私人信息，并未脱敏。它不是恢复备份。[合集范围与有界验证](docs/collection-result-markdown-validation.md#中文)
-
-**导出与备份：** 可审阅并下载单条已保存内容为 Markdown；提示词保留变量占位符，收藏仅包含当前正文、注释和元数据，来源网址另行选择。Markdown 是可读副本，不用于恢复历史。请使用资料库的 JSON 导出或选择包含资料库的完整本地备份；普通设置 JSON、Chrome Sync 和 Drive 快照不包含它们。未保存草稿和临时变量不在备份中，本地数据及导出文件未加密。[Markdown 导出](docs/local-ai-markdown-export.md#中文) · [完整备份](docs/complete-backup.zh-CN.md)
-
-收藏页的「导入 / 恢复 JSON」可严格审阅本产品独立收藏 JSON，并明确替换本机全局收藏（非合并）；旧库保留为恢复快照，可在同一入口审阅恢复。取消不写入，数据变化须重审，不确定结果先只读核验。[独立收藏 JSON 导入](docs/collection-json-import.md#中文)
-
-### AI 资料问答：先在本地审阅与复制
-
-仅「回答」模式提供默认关闭的「逐步显示回答」开关，本地审阅和接口审阅都会显示其状态；任务 JSON 始终非流式。渐进文本在独立的「未完成」区域以纯文本显示，不能通过回答按钮保存或复制；完整响应通过严格校验后才成为正式回答。停止、失败、截断均保留明确未完成状态，之前的完整回答单独保留。切换离开页面会停止请求并清除密钥，关闭面板会清除渐进文本，不会在后台持续运行。复用既有严格 SSE 解析器，原有审阅、授权、发送步骤不变。尚未验收真实提供方的流式兼容性，测试仅使用合成 SSE 和 mock。
-
-从新标签页打开「AI 资料问答」，填写问题，按需选择全局 AI 收藏中的已保存摘录和当前工作空间已保存便笺；默认不选择任何资料。无需填写接口、模型或密钥，即可点击「在本地审阅提示词」，核对完整内容后点击「复制已审阅提示词」。提示词包含所选摘录，请在粘贴到外部服务前检查私人信息或密钥等敏感内容。本地审阅与复制不调用模型、不授予接口权限，也不保存内容。
-
-在面板非编辑区域按 `/` 可聚焦来源搜索并全选关键词，不改筛选、勾选或审阅请求。[键盘搜索说明](docs/ai-context-source-search-shortcut.md#中文)
-
-来源列表默认按标题搜索，也可明确勾选「同时搜索当前摘录正文」，仅匹配已加载来源的标题和当前正文，并与范围、「只看已选」取交集。[摘录搜索说明](docs/ai-context-loaded-excerpt-search.md#中文)。点击「清除来源筛选」可一次显示全部已加载资料，保留勾选、摘录编辑和已审阅请求；不会重新加载来源、发送或保存。[筛选说明](docs/ai-context-source-filter-reset.md#中文)
-
-若要在扩展内调用模型，再配置自己的连接，单独审阅完整请求、授权接口并明确发送；本地审阅不会代替这些步骤，服务商可能收费。回答可明确保存到 AI 收藏；提取的待办必须逐条预览后确认添加，不会自动执行。[流程与隐私边界](docs/ai-context-workflow.md)
-
-从外部 AI 网站取得任务后，可选择“提取待办草稿”→“审阅外部任务 JSON”，粘贴纯 `{"tasks":["任务一"]}` JSON，明确载入、勾选任务、审阅确切列表，再确认添加。无需连接或密钥；载入和审阅不会发送请求或保存内容，只有最终确认添加才写入任务。结果标记为手动粘贴，不能保存为回答或来源快照。[格式限制与安全替换](docs/ai-context-external-tasks.md)
-
-AI 上下文回答区可明确点击“复制回答”或“复制任务 JSON”，仅复制当前显示的回答文字，不附带问题、来源快照、连接地址或密钥字段。编辑请求后仍可复制旧回答，其“上次请求”提示会保留。复制不保存内容、不改变任务复核；失败时可手动选择文字复制。模型回答本身可能重复输入中的私人信息，复制前请检查。
-
-### 新标签页与日常工具
-
-- **导出浏览器书签**：在设置 → 数据中，将已保存的网站标题、完整网址和分类文件夹导出为本地 HTML 文件。隐私确认后可预览全部或一个现有分类的网站与文件夹数量，再明确下载已预览范围；相关已保存内容变化后需重新预览。不包含未保存的修改、图标、设置和本地小工具。[范围与限制](docs/bookmark-export.md)。
-
-- **搜索与直达**：支持 Google、Bing、DuckDuckGo 和自定义搜索地址，也可以直接打开网址。自定义模板可用 `%s` 表示关键词，例如 `https://example.com/search?q=%s`。
-- **分类快捷方式**：添加、编辑、删除常用网站，按分类筛选；首页与设置可选网格（默认，可拖拽排序）、自由摆放（不吸附网格）或手动吸附网格；切换保留已保存的位置。右键菜单提供网站操作及打开分类内全部网站的入口。 聚焦分类后可用横排左右/竖排上下方向键及 Home/End 移动，按 Enter/空格确认筛选。[分类键盘操作](docs/category-keyboard-validation.md)。
-- **用真实内容试看模板**：新标签页图库支持临时预览，再明确点击“应用”或“取消”；关闭或 Esc 会退出预览。自定义背景、卡片设置、模块草稿及已保存网站坐标保持不变。应用先核验本地模板保存，再沿用已启用的同步调度。设置页和紧凑下拉框仍立即保存。[预览行为与安全边界](docs/template-live-preview.md)。
-- **二十一种工作台模版**：包括 A「澄明」、B「墨序」、C「拾页」及十八种其他设计，均支持浅色和深色。最近增加的速览、今日、书签、停靠、拼贴和便笺六种模版带来不同的结构、密度与导航方式。[六种布局说明](docs/dashboard-template-expansion.md)。新安装仍默认 A / 浅色。切换只保存外观，不改动网站、分类、待办、背景、布局模式或已有坐标。分组式模版在网格模式展示真实分类，自由布局仍使用同一个坐标平面。[模版说明](docs/template-gallery.zh-CN.md)。
-- **卡片顺序与宽度**：在「自定义」中调整卡片顺序并保留模板结构，或选择明确标注的自定义网格并设置占 1–4 列的宽度；已有布局保持原有行为。实时预览后保存或取消，也可恢复默认顺序与宽度。窄屏自动收缩，行数按内容自动增加。[卡片布局说明](docs/dashboard-card-layout.md#中文)。
-- **按习惯调整外观**：使用模版背景、纯色或本地背景图片，调整列数、间距、图标和标题样式，按需显示或隐藏模块。
-- **轻量本地卡片**：时钟、天气、热榜、电影和一句话。天气、热榜、电影内容由你手动维护，默认隐藏，不会自动获取实时数据。
-- **本地 JSON 备份**：导出配置和本地图片，或导入已有备份。导入会校验数据并要求确认；恢复会替换当前配置，建议先导出一份。超过 10 MiB 的文件会在读取前提示内存风险，你可以取消；大文件能否恢复仍受浏览器可用内存限制。恢复时会保留本设备原有的同步状态。
-- **可选云端功能**：Chrome Sync 用于轻量配置同步；Google Drive 用于按电脑名称管理手动备份快照。两者用途和限制见下文。
-
-- **查找设置**：搜索六个设置标签页中的内置设置名称，点击或使用键盘打开对应区域。搜索词仅临时保留在本地，不搜索已保存内容或输入值。[使用说明](docs/settings-search.md#中文)。
-
-多标签页编辑时，设置只保存修改的字段；发生冲突会保留草稿并提示复核。首页切换搜索引擎或显隐看板时，会保留最新保存的自定义搜索地址、快捷方式样式等其他偏好。整体恢复、重置或应用 Chrome 同步快照后，请重新打开设置页和首页。[保存保护与范围](docs/settings-save-safety.md)。
-
-### 完整本地备份
-
-在设置 → 数据中，一次选择导出七个已保存模块：配置（网站、本地图片等）、待办及历史副本、便笺、倒计时、专注偏好、全局提示词库及全局 AI 收藏库（含收藏为 schema 4；不含收藏但含提示词为 schema 3；仅工作区模块为 schema 2）。恢复前预览并选择模块，分别确认所选全局库的目标；未选择的模块保持不变。恢复前保存包含全部工作区模块及本次所选全局库的恢复副本，且不会自动重载页面。未保存草稿和正在进行的计时会话不迁移；未结束的专注会话会阻止恢复专注偏好。此功能不扩展 Chrome Sync 或 Drive 的备份范围。[使用、大小限制与恢复保护](docs/complete-backup.zh-CN.md)。
-
-先选择“**准备导出摘要**”，核对所选模块、生成时间、精确 UTF-8 字节数及已保存数量，再选择“**下载这份备份**”请求同一份已保存快照；后续编辑不会自动加入。摘要不展开私人内容。页面无法核验下载完成，请自行检查浏览器下载列表。
-
-## 搜索与网站管理
-
-快捷方式和待办编辑器会保留输入法组字期间按 Esc 时的对话框与草稿；组字结束后，普通 Esc 仍会关闭对话框。[行为与验证范围](docs/dialog-ime-validation.md#中文)。
-
-保存快捷方式时，若标题或网址不符合要求，会定位到第一个需要修正的字段并关联已有错误说明；草稿保留，异步保存失败不会抢走后续焦点。[校验定位与验证范围](docs/shortcut-validation-focus.md)。
-
-新增或编辑快捷方式时，若字段有未保存改动或保存尚未完成，刷新或关闭标签页会请求 Chrome 原生离页提醒。未改动或完全还原的表单不提醒；取消、×、点击遮罩和普通 Esc 仍会丢弃草稿，保存成功后解除保护。Chrome 可能不显示提醒，未保存草稿不会持久化。[范围与验证](docs/shortcut-departure-validation.md#中文)。
-
-[本地功能断网测试与范围](docs/offline-local-validation.md)。
-
-### 发现并添加网站
-
-在新标签页快捷方式区域点击「发现网站」，浏览内置的 149 个网站、18 个分类和 218 个用途标签。可按名称或用途搜索，再结合分类、用途、运营方所在地、组织、定价及「全部 / 未添加 / 已添加」筛选。运营方所在地不代表网站可访问地区；定价与账号要求可能变化，请查看卡片的来源与官方网站。
-
-勾选网站，或用「选择当前结果」批选，最多保留 20 个选择。选择已有目标分类，或填写新分类名称，再点击「检查所选」，核对完整名单与目标分类后，已有分类点击「确认并添加」，新分类点击「创建分类并添加」。筛选隐藏的网站仍保留在选择中，复核包含全部所选；「取消当前结果的选择 (N)」只取消当前可见结果的选择，保留隐藏选择、筛选条件、目标分类和新分类草稿，不保存网站。
-
-复核名单中每项都可展开「来源与详情」，直接查看简介、完整用途、分类、运营方、现有价格说明和来源查阅日期，包括被筛选隐藏的网站。详情里的用途是只读文字；展开或收起不改变筛选、所选网站或待确认请求。移除一项会保留其余项的展开状态，返回浏览或重新复核则默认收起。[复核详情与验证范围](docs/navigation-library.md#review-sources-in-the-final-list--复核名单中的来源与详情)
-
-浏览、搜索和筛选不联网，网站不会自动添加。添加时沿用并核对已有同步与在线图标设置；主动打开网站或来源链接需要网络。[网站库与隐私说明](docs/navigation-library.md)
-
-### 查找已保存的网站
-
-使用本地查找面板，默认按标题、地址和分类搜索当前工作空间的已保存网站，也可主动选择全部工作空间，查找本设备所有未移入回收站空间。支持精确分类筛选并叠加文字查询，不向网页搜索服务发送查询。打开前会核对最新记录，查询不修改布局或待办。[查找使用说明](docs/shortcut-finder.zh-CN.md)。
-
-### 导入浏览器书签
-
-从本地 Chrome、Edge 或 Firefox HTML 导出文件预览并追加书签，不替换已有主页数据。应用前检查重复跳过、文件夹分类对应关系及现有同步/图标设置。可展开只读的“将新增的网站”清单，按每页 50 条核对实际标题、完整网址和目标分类，并可用本地文字筛选查找；筛选只影响核对清单，仍会添加本次计划全部网站。网址可能含有私人参数，因此清单默认折叠。[书签导入指南](docs/bookmark-import.zh-CN.md)。
-
-删除快捷方式后，可在当前页点击**撤销删除**恢复最近一次删除。刷新后失效；后续修改可能使撤销失效。[使用范围与安全说明](docs/shortcut-undo.md)。
-
-### 本地计算器
-
-在搜索框中以 `=` 开头，按 Enter 或“计算”，例如 `=(12 + 3) / 2` → `7.5`。支持小数、一元正负号、`+ - * /` 和括号。粘贴的 `×`、`÷` 和 `−` 也分别按 `*`、`/` 和 `-` 计算，包括一元负号和指数符号（`=1e−7×2`）；草稿和最近记录仍保留原文。不会归一化全角数字或运算符、其他横线字符，也不接受隐式乘法。[排版运算符验证](docs/calculator-typographic-operators-validation.md)。表达式、结果和错误仅留在当前标签页，不发送搜索请求，也不写入存储；自定义搜索地址未设置时也如此。删除开头的 `=` 即恢复普通搜索。编辑输入会清除当前结果。
-
-计算成功后，点击“用结果继续计算”会把搜索框替换为 `=` 加完整结果，并将光标放到末尾；可继续输入 `+`、`-`、`*` 或 `/`，再明确提交下一次计算。此操作会清除旧结果和复制提示，不会自动计算、搜索、复制或保存；输入仍是当前标签页里的未保存草稿。[续算验证范围](docs/calculator-continue-result-validation.md)。
-
-“本页最近计算”默认折叠，仅记录明确提交且成功的最近 5 次计算，最新在前，显示原始表达式和完整结果。每条记录可用“用结果继续计算”把搜索草稿替换为 `=` 加完整结果；“编辑表达式”则原样放回该条记录的原始表达式，包括空白和科学记数法。两种操作都会聚焦草稿并将光标放到末尾，清除旧结果和复制提示；下一次计算仍需明确提交。编辑表达式不会复制、保存、新增或重排历史记录。[表达式编辑验证范围](docs/calculator-recent-expression-validation.md)。编辑、错误、普通搜索以及隐藏搜索区域不会清空这些记录；“清空最近计算”只清空记录，不改当前输入或结果。记录不会持久化、同步或导出，重新挂载搜索框或重新加载页面后丢弃；只有记录而没有未保存输入时，不会阻止设置同步重新加载。[本页最近计算验证范围](docs/calculator-recent-results-validation.md)。
-
-展开后，每条记录还可“复制计算记录”：原样复制该条记录的原始表达式、一个换行以及已计算的完整数值，不额外附加结尾换行、标签或当前草稿。复制不会改变输入、焦点、光标或历史，也不会重新计算。所有计算器复制按钮共用未完成的系统写入锁；编辑、清空记录或重新挂载搜索框也不会提前解锁。成功或失败提示只属于对应记录，说明刚才的操作，不断言剪贴板当前仍包含该内容；失败时仍可选中原始表达式和结果手动复制。[中英复制指南](docs/calculator-recent-copy-guide.md) · [验证范围](docs/calculator-recent-copy-validation.md)。
-
-每条记录还可“移除这条计算”，仅从本页内存列表移除对应的一条；即使表达式和结果相同，其他记录也会保留。搜索草稿、光标和当前结果不变。仅当被移除的按钮原本持有焦点时，焦点才转到原位置的下一条移除按钮，否则前一条；列表为空则转到仍展开的标题。焦点在其他地方时不主动移动。重绘会丢弃旧的记录复制提示，但不会提前释放尚未完成的系统写入锁，也不清除当前结果的复制提示。[中英移除指南](docs/calculator-recent-remove-guide.md) · [验证范围](docs/calculator-recent-remove-validation.md)。
-
-计算成功后，可点击“复制结果”，把完整数值（不含 `=` 或标签）写入系统剪贴板；也可按 Tab 移动到只读结果框，选中完整数值，再按 Ctrl/Cmd+C 使用浏览器复制。复制失败会单独提示并保留表达式和结果，便于手动复制。计算和复制均不会主动移动焦点；编辑或开始输入法组合输入会清除结果框。未完成的复制不会重复执行，清除结果或切换界面也无法撤销已经发出的系统写入。结果可能显示为科学记数法，可粘贴到新的计算中，例如 `=1e-7 * 2`。[复制结果验证范围](docs/calculator-result-copy-validation.md)。
-
-<details>
-<summary>计算器的范围与精度限制</summary>
-
-限制：`=` 后最多 256 个字符，括号与一元正负号的合计嵌套最多 32 层。使用 JavaScript 浮点数，存在小数舍入、下溢和大整数精度限制（`=0.1 + 0.2` 得到 `0.30000000000000004`），不适合精确财务计算。除以零和非有限结果会显示本地错误。十进制数后可接 `e`/`E`、可选的 `+`/`-` 和至少一位指数数字，数值内部不能有空格（例如 `.5E+2`）。指数数字也计入 256 字符限制；上溢报错，下溢可能变成零。不支持百分比、变量或单位换算。保留计算器输入时，设置同步触发的重新加载会延后；主动重新加载可能丢弃输入。
-
-</details>
-
-## 本地效率工具
-
-### 本地待办
-
-在模块显示设置中启用可选的待办卡片，默认关闭且不填充示例。支持添加、编辑、完成、按文字本地筛选各状态任务、复制单条已保存原文、置顶下一件事和恢复已移除项目。待办及恢复副本仅保存在此设备，不会进入设置导出、Chrome 同步或云盘备份。重置/导入/恢复设置会保留待办。可使用独立的待办导出/导入，或在完整本地备份中选择待办进行迁移。[待办使用说明](docs/local-tasks.zh-CN.md)。
-
-在未完成、已完成或已移除任务的「复制原文」旁点击「用原文新建」，可打开独立可编辑草稿；只有点击「添加」才新建一条未完成待办。原任务、完成记录、置顶、撤销和快捷输入草稿保持不变，多行仍为一项。保存未确认时可明确重试上次原文，新草稿不会被覆盖。[原文新建与验证边界](docs/tasks-reuse-draft-validation.md)。
-
-使用「操作 → 移到列表首位」可一次保存，将未完成待办移到最前，并显示在收起时的四条预览里。其他待办保持相对顺序，独立的「下一件事」置顶不变。请先清除筛选，首项无需再移。[移首验证说明](docs/tasks-move-first-validation.md)。
-使用「操作 → 移到列表末位」可一次保存，将未完成待办移到最后。其他待办的相对顺序和「下一件事」不变；移出四条预览后仍保持收起。请先清除筛选再调整顺序。[移末验证说明](docs/tasks-move-last-validation.md)。
-
-通过「批量添加待办」粘贴每行一项的内容，查看编号预览后一次性确认添加全部非空行。空格、项目符号和重复行均保留；普通添加仍支持 Shift+Enter 在同一项内换行。预览和取消不写入数据。仍限制 500 条记录（含已完成/已移除）、每项 1,000 个 Unicode 字符及 2 MiB 集合/文件预算。验证失败不添加任何项目，保存结果不确定时安全重试同一批内容。 [批量待办实测与截图](docs/tasks-batch-capture-validation.md)。
-
-点击「选择并完成待办」，从当前实际显示的未完成列表中勾选项目，先看完整编号原文、数量及置顶影响，再「确认完成这 N 项」。整批校验失败时零写入；保存未确认时只明确重试原命令。本页保留最近一次完成或移除的一个撤销位置，批量完成可一次整批撤销；任一成员已变则整批停止，不恢复旧置顶。完成仍计入 500 条记录上限。[批量完成说明与验证范围](docs/tasks-batch-completion-validation.md)。
-
-展开「已完成」，点击「选择并重新打开已完成待办」，从当前实际显示的已完成项目中勾选，预览完整编号原文后明确确认，一次整批重新打开。保留列表位置、文字和下一件事，不新增撤销/重做位置；保存未确认时仅明确重试原整批命令。[批量重新打开与验证范围](docs/tasks-batch-reopening-validation.md)。
-
-展开「已移除」，点击「选择并恢复已移除待办」，从当前实际显示的项目中勾选，逐项核对编号原文及恢复到「未完成」或「已完成」的去向，再明确确认一次整批原子保存。保留原文、顺序、下一件事及记录容量；保存不确定时保留原选择和去向供明确重试。[批量恢复与验证范围](docs/tasks-batch-restore-validation.md)。
-
-展开「已完成」后，「复制当前显示的已完成待办（N）」只按当前顺序复制眼前已完成项目的带编号原文，范围随筛选变化，不含未完成、已移除、草稿或元数据。复用本视图既有剪贴板锁，不写入待办数据，反馈单独保留。[已完成复制检查与原生限制](docs/tasks-copy-completed-validation.md)。
-
-展开「已移除」后，「复制可见已移除任务（N）」按保存顺序复制当前筛选显示的已移除项目，包含从未完成或已完成移除的任务。原文逐字保留，只增加编号前缀和项间换行；不含其他状态、草稿或元数据，零匹配时禁用。复用本视图既有剪贴板锁，反馈独立显示。[已移除复制检查与原生限制](docs/tasks-copy-removed-validation.md)。
-
-### 本地专注计时器
-
-在设置中启用可选的专注计时器。默认隐藏，专注 25 分钟、休息 5 分钟；待开始时可将各阶段设为 1–180 的整数分钟。开始、暂停/继续、停止/重置均需手动操作，选择下一阶段不会自动开始。
-
-剩余时间下方显示本阶段进度及“已用 / 本阶段”时长，按已保存的分钟数计算；未保存的输入不会改变总时长。暂停时进度保持不变，完成后保持满格，直到手动重置或选择下一阶段。读取失败、计时不确定或当前空间已失效时，进度会隐藏并保留原有提示。[进度显示与验证范围](docs/focus-stage-progress-validation.md)。
-
-计时已确认运行时，进度下方还会显示“预计结束（设备本地时间）”，包含完整日期、时刻和当地 UTC 偏移。它直接显示已保存的结束时刻；暂停、保存待确认、读取失败或计时不确定时隐藏，继续成功后按新的结束时刻显示。按设备时钟估计，暂停后重新计算；无后台提醒。[预计结束说明与验证范围](docs/focus-expected-end-validation.md)。
-
-每个工作区各有一个本设备上的会话，同工作区的新标签页共享该会话。隐藏卡片会保留会话；仅重置设置会完整保留其状态，切换模版或导入配置不会启动或替换它。配置导出、Chrome 同步和 Drive 备份均不包含计时器。没有任务关联、历史记录、声音、网络请求或系统通知，也不需要新权限。
-
-<details>
-<summary>计时与恢复限制</summary>
-
-页面活动时，会用单调时钟核对经过时间。所有页面关闭后，再次打开只能根据设备时钟估算剩余时间；无法区分关闭期间的时钟调整和实际经过时间。检测到时钟不一致时会提示重置。完成状态仅在本地页面显示，不保证所有页面关闭时准点提醒。存储失败时可读取最新状态；保存确认失败不一定表示未保存，重试前请先查看刷新后的状态。
-
-</details>
-
-### 本地便签
-
-在设置的“模块显示”中开启便签，可随手记录文字、网址或片段。默认关闭；停止输入后自动保存在本设备。多标签页发生冲突时保留草稿，让你明确选择使用已保存内容或替换它。支持导出当前草稿为 TXT，也可选择一个 UTF-8 TXT 文件预览，再明确确认替换已保存的便笺。导入前需完成保存并解决冲突；最多 32,000 个 Unicode 字符、128 KiB，取消不会写入。[文本导入、限制与恢复说明](docs/local-scratchpad.zh-CN.md)。
-
-“用选中文字查找”把当前编辑区选中的完整单行文字原样填入查找框，只预填、不自动定位或计数。[选区入口与验收范围](docs/scratchpad-find-selection-validation.md)。“查找文字”在当前编辑区按区分大小写的原文定位，包括未保存和超限草稿。“上一处”“下一处”或 Enter 定位成功后显示“第n处/共m处”及绕回提示，重叠匹配也计数，不编辑或保存文本。[查找说明](docs/local-scratchpad.zh-CN.md#在本页便笺中查找文字) · [模型验证与原生边界](docs/scratchpad-match-position-validation.md)。
-
-查找定位后会将匹配滚动到可见位置，不替换原文；过长匹配显示开头。已核验 390 像素合成生产界面中的英文浅色、中文深色首末项与绕回可见性。[滚动修复与验收边界](docs/scratchpad-find-visibility-validation.md)。
-
-编辑区字符配额旁显示“行数：N”。空文本为 0 行；CRLF 算一次换行，CR/LF 及末尾空行参与计数，视觉软换行不计。两项统计均取当前编辑区文本，包括未保存或超限草稿。[行数规则与验证范围](docs/scratchpad-line-count-validation.md)。
-
-“复制选中文本”原样复制主编辑区当前的非空选区，包含换行和空白。选区使用 textarea 显示的 LF 换行；“复制当前全文”仍复制控制器保留的完整原始草稿及 CRLF。已加载的未保存、读取失败后只读、冲突和超限草稿均可复制，不保存、不更改选区；只有被选中的片段需要完整 Unicode。这两个按钮与“复制已保存文本”共用本视图一个在途剪贴板写入，失败后可手动复制原选区或明确再次点击重试。[选区复制检查与原生限制](docs/scratchpad-copy-selection-validation.md)。
-
-发生冲突时，“最新保存的文本”预览旁会出现“复制已保存文本”。它原样复制这一已知保存快照的完整内容，保留原始 CRLF/CR、空白、BOM 和 Unicode，不采用或替换任何版本。空文本或不完整 Unicode 不会更改剪贴板；保存进行中、读取失败或保存结果未确认时此入口不可用，本地草稿校验错误不影响保留已知保存版本。三个复制按钮共用一个在途写入和独立的复制反馈。[已保存文本复制检查与原生限制](docs/scratchpad-copy-saved-validation.md)。
-
-便签不进入配置导出、Chrome Sync 或 Google Drive 备份。卸载扩展或清理浏览器数据前，请在完整本地备份中包含已保存的便笺，或单独导出文本；未保存/冲突草稿仍需从原标签页导出。[功能边界与验收记录](docs/local-scratchpad-validation.md)。
-
-<details>
-<summary>便笺 TXT 导入实拍</summary>
-
-![便笺 TXT 导入预览：英文浅色真实界面](docs/screenshots/scratchpad-import/scratchpad-import-light-wide.png)
-
-![便笺 TXT 导入预览：英文深色真实界面](docs/screenshots/scratchpad-import/scratchpad-import-dark-wide.png)
-
-[截图来源与裁切记录](docs/screenshots/scratchpad-import/capture-metadata.json)
-
-</details>
-
-### 本地月历
-
-点击时钟日期下方的「日历」，即可在本地查看月份。「上个月 / 下个月 / 今天」用于切换视图；也可输入年份、选择月份，再点「查看」直接跳转。底部「日期间隔」可按完整 ISO 日期计算有方向的自然日差；「开始日期用今天 / 结束日期用今天」只把对应草稿填为当下本地日期；「交换日期」原样交换两份草稿并清空旧结果，须再次计算。「清空日期」会清空两份草稿和日期间隔提示，并保持月历展开；计算成功后可用「复制结果」复制完整显示文本；月历格子仅供查看，不提供事件或提醒。无需联网，不保存浏览月份，也没有需要备份或同步的月历状态。[月历指南](docs/month-calendar.zh-CN.md) · [验证范围](docs/month-calendar-validation.md) · [快速打开键盘修复](docs/month-calendar-opening-validation.md)。
-
-<details>
-<summary>月历实拍与尺寸记录</summary>
-
-浅色宽图为简体中文界面，深色窄图为英文界面。以下历史截图早于年月跳转编辑器和日期间隔工具，不代表这两项新界面的原生验收。
-
-![月历中文浅色宽窗口实拍：本地化日期与展开的月历](docs/screenshots/month-calendar/calendar-light-wide.png)
-
-![月历英文深色窄窗口实拍：展开的月历与日期](docs/screenshots/month-calendar/calendar-dark-narrow.png)
-
-[月历实拍与尺寸记录](docs/screenshots/month-calendar/capture-metadata.json)
-
-</details>
-
-### 离线世界时钟
-
-在设置中添加最多四个时区和可选的简短名称。沿用时钟格式，完全离线，并显示相对设备日历日期。使用「上移 / 下移」调整顺序，再点击「保存时钟」或「保存设置」应用草稿。保存后会直接更新已打开的首页，并在配置备份和可选同步中保留顺序。[使用及备份说明](docs/world-clocks.zh-CN.md)。
-
-点击世界时钟卡片上的**比较时间**可预览通话时间。点击**前移 24 小时**／**后移 24 小时**可连续查看更早或更晚的日期，无需重新进入比较。每次移动实际经过的 24 小时，保留滑块设置和首次捕获的秒数。原有前后 24 小时、每步 15 分钟的滑块围绕步进后的基准微调；原有捕获当前时间的参考显示从首次进入比较起的总偏移分钟数。经过夏令时切换后，24 小时步进不保证当地钟面时间相同。预览保持固定，主时钟、日历和计时器仍按当前时间运行。本地参考显示日期、时间和时区缩写；同一天／前一天／后一天（或带正负号的天数）相对于该参考日期。每个比较行还显示对应时区的公历日期 `YYYY-MM-DD`，跨年和跨日期线时无需自行换算日期。夏令时以及半小时、四分之一小时时区均采用浏览器的时区规则。滑块支持方向键和 Home/End；点击**返回当前时间**恢复实时世界时钟。导航限于公历 0001–9999 年，并为边缘日期预留安全余量，确保更换时区后整个滑块范围仍有效。到边界的方向标记为不可用，但保留键盘焦点。比较状态仅属于当前页面，不保存、不同步、不备份，无网络请求或新增权限。修改时钟设置或模板时，只要卡片仍存在就保留预览；移除全部时钟或重新加载会清除预览。
-
-也可以直接输入**设备本地日期和时间**，点击**预览**（或在输入框按不带组合键的 Enter）。编辑本身不会应用。输入按字段旁显示的设备 IANA 时区解释；秒可省略（省略时为 `00`），毫秒归零。无效日期和夏令时跳过的本地时间会被拒绝，保留原预览，不重写输入框。重复时间采用较早的一次，提交前的帮助会明确说明。应用后的参考同时显示设备 IANA 时区及实际 GMT 数值偏移，必要时保留历史偏移的秒。预览会重置比较基准及两种偏移；随后滑块和 24 小时步进仍按实际经过时间计算并保留新基准的秒。参考文案改为“相对当前比较基准”的分钟数。原有捕获当前时间的路径保留“从起始时间”语义及首次捕获的毫秒。
-
-卡片存在期间，实时更新、显示格式、语言、排序、模板和隐藏／显示不会丢弃草稿或错误。设备时区变化不改变已应用的时刻；未编辑且未聚焦的输入可换算为新时区，已编辑或聚焦的输入则保留，并提示再次修改后才能按新时区应用。若点击“预览”时先于下一次更新发现时区变化，也会保留输入并要求重新编辑。返回当前时间、移除全部时钟或重建页面会清除输入和错误。复制只包含已显示的结果，不含未提交草稿；不会保存、创建日程或邀请。[本地日期时间输入验证与原生测试边界](docs/world-clock-time-entry-validation.md)。
-
-在比较模式中点击**复制比较摘要**，可按当前顺序复制已显示的本地参考与各时钟行，保留语言、时钟格式和名称。复制失败时可选中文本手动复制。各行保留相对日期提示及已显示的完整日期，不会生成日历邀请；返回实时模式后不再附加完整日期。[24 小时导航验证](docs/world-clock-comparison-steps-validation.md)；[日期验证与原生测试边界](docs/world-clock-comparison-dates-validation.md)；[复制行为](docs/world-clock-comparison-copy-validation.md)。
-
-### 离线倒计时
-
-为一个里程碑设置名称和日期，显示还有几天、今天或已过几天。默认隐藏，仅保存在此设备，支持明确保存、取消及文本导出。[使用和隐私说明](docs/local-countdown.zh-CN.md)。
-
-在倒计时设置中输入「从今天起的天数」，选择 **今天之后**（默认）或 **今天之前**，再点击 **填入日期**。仅接受数字 `0–9`；两个方向的 `0` 都表示今天。按点击时设备本地日历计算，结果须在 `0001-01-01` 至 `9999-12-31` 之间。天数和方向只是当前页面的临时参数，填入仅修改日期草稿，仍需另行 **保存**。[前后日期验证与原生测试边界](docs/countdown-relative-direction-validation.md)。
-
-卡片上的 **复制里程碑** 复制当前显示的已保存标题、一个 LF 换行和已保存 `YYYY-MM-DD`，没有末尾换行、标签或剩余天数。它不改变设置草稿，并与 **复制日期** 共用复制反馈及单个在途写入锁。失败后需再次显式点击，标题和日期仍可手动选取。此剪贴板文本不含 TXT 导入所需的末尾换行；备份请使用 **导出文本**。[复制里程碑验证与原生验收限制](docs/countdown-copy-milestone-validation.md)。
-
-卡片上的 **复制日期** 只复制当前显示的已保存 `YYYY-MM-DD`，不含标题或剩余天数，也不改变设置草稿。失败时可再次点击，或手动选中日期复制。它使用页面已经载入的保存版本，不重新读取存储、不新增扩展权限，也不单独查询或请求剪贴板权限。已发出的系统写入在离开后仍可能完成，但失效卡片不会显示晚到反馈。操作系统或其他软件仍可能同步剪贴板内容。[复制日期验证与原生验收限制](docs/countdown-copy-date-validation.md)。
-
-<details>
-<summary>倒计时实拍</summary>
-
-倒计时卡片的真实浅色与深色界面（英文控件）：
-
-![本地倒计时：浅色实拍](docs/screenshots/countdown/countdown-en-light-wide.png)
-
-![本地倒计时：深色实拍](docs/screenshots/countdown/countdown-en-dark-wide.png)
-
-[截图来源与裁切记录](docs/screenshots/countdown/capture-metadata.json)
-
-</details>
-
-## 外观与工作空间
-
-### 独立工作空间
-
-把工作、学习或个人资料分开：网站、分类、布局、外观及待办、便笺、倒计时、专注状态各自保存。支持新建、改名、复制和可恢复回收站；已打开页面固定在原空间，切换时明确处理未保存草稿。首次升级保留原数据到 Default，完整本地备份覆盖正常空间和回收站。Chrome Sync / Drive 仍只对应默认空间的原有配置范围。切换弹窗的「在新标签页打开」可另开指定空间（包括当前空间），保留本页和草稿，不改变普通新标签页默认使用的空间。工作空间不是账户或安全隔离区。[使用与恢复说明](docs/workspaces.zh-CN.md)。
-
-以下「推荐工作空间」只控制模块显示组合，与上述独立数据空间不同。
-
-### 推荐工作空间
-
-独立预览并应用模板推荐的本地待办与专注计时器显示状态，保留内容与计时会话；切换视觉模板不会改变模块。[使用指南](docs/workspace-presets.zh-CN.md)。
+- **独立工作空间**：把工作、学习、个人分开，各自保存网站、布局、外观、待办、便签、倒计时和专注状态；支持复制和回收站。它不是账号或安全隔离。[使用与恢复](docs/workspaces.zh-CN.md)
+- **推荐工作空间**：只是一套模块显示组合（待办 / 专注计时器的开关），跟上面的独立数据空间是两回事。[说明](docs/workspace-presets.zh-CN.md)
 
 <a id="privacy"></a>
 
-## 数据、隐私与联网行为
+## 数据、隐私与备份
 
-**备份提醒：** 配置 JSON 和 Drive 快照不包含待办、专注计时器、便签或倒计时。已保存的个人模块可通过[完整本地备份](docs/complete-backup.zh-CN.md)迁移，独立导出仍可使用；未保存草稿和专注会话不可迁移。世界时钟偏好属于配置。卸载或清理数据前，请按[迁移清单](docs/migration.zh-CN.md)保存所需副本。
+数据主要保存在 `chrome.storage.local`，图标缓存在 IndexedDB。扩展不含分析或广告脚本。
 
-### 更换浏览器或设备
+| 行为 | 何时联网 |
+| --- | --- |
+| 搜索 | 提交搜索或打开网址时才访问对应服务 |
+| 网站图标 | 点「自动获取」时按网站授权直接请求；后台刷新未授权的网站走 Google favicon 服务（「在线获取网站图标」默认关闭） |
+| Chrome Sync | 默认关闭；开启后同步轻量配置，嵌入图片会被省略 |
+| Google Drive | 需单独授权；手动备份快照，无定时备份 |
+| 模型服务 | 仅在你审阅并点击发送后，访问你授权的地址 |
 
-配置备份不包含待办、专注计时器、便笺或倒计时。卸载扩展或清理数据前，请按[迁移清单](docs/migration.zh-CN.md)选择完整本地备份或独立导出保留副本。
+### 备份范围
 
-日常配置、快捷方式和上传的图片主要保存在 `chrome.storage.local`；网站图标使用本地 IndexedDB 缓存，部分界面状态保存在浏览器本地存储中。扩展不包含分析或广告脚本。
+| 内容 | 设置 JSON | Chrome Sync | Drive 快照 | [完整本地备份](docs/complete-backup.zh-CN.md) |
+| --- | :-: | :-: | :-: | :-: |
+| 网站、分类、外观、世界时钟 | ✓ | ✓（不含图片） | ✓ | ✓ |
+| 本地图片 | ✓ | — | ✓ | ✓ |
+| 待办、便签、倒计时、专注偏好 | — | — | — | ✓ |
+| 提示词库、AI 收藏 | — | — | — | ✓ |
 
-- **搜索**：输入过程中不发送搜索内容；提交搜索或打开网址时才访问所选服务或目标网站。
-- **网站图标**：在线获取默认关闭。开启后还需在当前设备授予 `https://www.google.com/*` 的可选访问权限，扩展才会向 Google favicon 服务发送网站域名以获取图标。有效缓存可离线复用，当前缓存有效期为 7 天。
-- **本地卡片与背景**：天气、热榜、电影内容和上传的背景不依赖远程内容源。
-- **Chrome Sync**：默认配置为关闭。开启后通过 `chrome.storage.sync` 同步配置；若同一 Chrome 账号已有本扩展的已启用同步配置，新安装也可能自动读取并应用它。
-- **Google Drive**：需要单独进行 Google 授权。连接、刷新、备份、下载、恢复和删除快照会访问 Google API；没有定时自动备份。
+未保存的草稿和正在进行的专注计时不在任何备份中，本地数据和导出文件都未加密。卸载或清理数据前，请按[迁移清单](docs/migration.zh-CN.md)保存副本。
 
-离线优先指核心页面可在本地运行。启用云端功能或主动访问网站后，相应服务仍会接收完成操作所需的数据。
-
-### Chrome Sync：轻量配置同步
-
-适合在使用同一 Chrome 账号的浏览器之间同步快捷方式和设置，受 Chrome 同步状态与存储配额限制。嵌入式背景、海报和图标图片会从同步内容中省略或替换为默认值；需要完整图片时，请使用 JSON 导出或 Drive 快照。
-
-重复网址也可独立摆放；旧坐标会保留。包含独立位置的备份使用格式 2，需要新版导入。旧客户端可能丢弃这些字段，因此 Chrome Sync 遇到不兼容副本会保留本机数据并提示检查。恢复副本与明确替换步骤见[独立位置与兼容说明](docs/layout-identities.md)。
-
-### Google Drive：手动快照备份
-
-- 在设置中连接 Google Drive，并为备份选择一个电脑名称。
-- 快照包含配置和本地图片，保存在 Drive 的隐藏应用数据目录 `appDataFolder`，使用 `drive.appdata` 授权范围。
-- 可以按电脑名称查看、下载、恢复或删除快照。普通备份完成后会尝试清理该电脑名称下的旧快照，保留最近 20 条。
-- 单个快照上限为 25 MiB；超过 5 MiB 时会先提示确认。
-- 从 Drive 恢复前，会尝试把当前配置也上传为安全快照。若失败，会询问是否继续；恢复会覆盖本设备当前配置。
-
-此功能依赖 Chrome Identity API、可用的 OAuth 配置和 Google 授权。开发版或自行打包的版本，请确认相应配置可用；本地使用和 JSON 导入导出不依赖 Drive。
+- **Google Drive**：快照存放在 Drive 的隐藏应用目录 `appDataFolder`（`drive.appdata` 权限），按电脑名称管理，每台电脑保留最近 20 个，单个上限 25 MiB。恢复前会先尝试把当前配置也备份一份。
+- **兼容性**：带独立位置的备份使用格式 2，旧版导入可能丢弃这些字段。[说明](docs/layout-identities.md)
+- **多标签页编辑**：只保存改动过的字段，遇到冲突会保留草稿并提示复核。[保存保护](docs/settings-save-safety.md)
 
 ### 扩展权限
 
-[manifest.json](manifest.json) 中声明的权限包括：
+见 [manifest.json](manifest.json)：
 
-- `contextMenus`：明确右键操作后，在新标签页审阅未保存的所选文本草稿。
-- `storage`、`unlimitedStorage`：保存配置及本地图片数据。
-- `identity` 和 `https://www.googleapis.com/*`：供可选的 Google Drive 授权与备份使用。
-- 可选的 `https://www.google.com/*`：供在线网站图标获取使用。
-- 可选的 `https://*/*`：支持用户选择 HTTPS 模型服务。运行时只请求已审核的主机名和端口权限；授予访问权限本身不会发送内容。
+- `storage`、`unlimitedStorage`：保存配置和本地图片。
+- `contextMenus`：右键把选中文字存为收藏草稿。
+- `identity` 与 `https://www.googleapis.com/*`：可选的 Google Drive 备份。
+- 可选 `https://www.google.com/*`：在线网站图标。
+- 可选 `https://*/*`、`http://*/*`：自动获取网站图标、连接自选的模型服务。运行时只按具体主机申请，授权本身不会发送任何内容。
+- 可选 `scripting`（仅用于 `https://claude.ai/*`）：[Claude 用量实验页](docs/claude-usage/EXPERIMENT.md)。
 
-## 文档与界面语言
+## 界面语言
 
-本 README 默认使用简体中文，另有 [English](README.en.md) 和 [Español](README.es-ES.md) 版本。
-
-扩展目前包含简体中文（`_locales/zh_CN`）和英文（`_locales/en`）界面资源，通过 `chrome.i18n` 使用浏览器语言，默认回退语言为英文。西班牙语目前仅为文档翻译。
-
-主时钟的完整日期（包括日期顺序、星期和月份名称）优先使用当前中英文消息资源内的明确语言标记；不可用或无效时依次回退到 Chrome 预定义的 `@@ui_locale` 消息、Chrome 界面语言、浏览器首选语言和运行环境默认语言。年内天数和 ISO 周数的标签也使用当前界面语言。时间格式及自定义语句中的日期占位符保持不变。新生成的欢迎语会本地化；已保存或导入的语句（包括旧版英文欢迎语）不会被翻译或迁移。原有语句校验行为不变，包括去除首尾空格及空字符串回退为英文欢迎语。缺少语句字段时使用新的本地化默认值。
-
-新生成的默认分类名称使用 Chrome 实际选中的中英文消息资源；其他语言使用英文回退，缺失或不可用的消息也回退为英文。分类 ID、图标和顺序不变。已保存或导入的分类名称不会随界面语言改变，包括与旧版默认名称相同的名称和自定义分类。缺少分类字段或明确恢复默认设置后会生成本地化默认分类；已保存的空分类列表保持为空。
-
-设置页分类编辑器的字段名称和操作按钮提示、主保存状态及错误前缀也使用中英文界面资源，缺失时回退为英文。通过“添加分类”新建的初始名称使用当前界面语言；保存后与其他已有、导入或用户输入的名称一样，不会随界面语言改变。保存的具体错误原因仍原样保留，原有专用冲突及权限提示不变。
-
-设置页背景图片的选择提示、格式与大小提示、移除按钮、上传反馈及移除确认也支持中英文，消息不可用时回退为英文。图片仍在本地读取、解码和保存，原有格式与大小限制不变；文件名和图片内容不会被翻译。具体错误原因原样保留，原有解码失败和设置冲突提示不变。
-
-设置页手动热榜的标题与分数编辑提示、删除确认，以及添加、更新、删除成功反馈也支持中英文，消息不可用时回退为英文。Baidu、Weibo、Zhihu 名称及已有或用户输入的标题、分数保持原样；这仍是手动配置，不会联网抓取热榜。取消、数字解析、保存失败与冲突处理保持原有行为。验证范围见[手动热榜本地化检查](docs/settings-topic-localization-validation.md)。
-
-设置页 Settings JSON 导入/导出的准备、文件处理、预览确认、取消、成功及现有错误分支提示现已支持中英文；反馈中的导入/导出、文件大小和条目标签也随界面语言显示，消息不可用时回退为英文。文件名与底层错误详情保持原文，部分详情仍可能是英文。原有大小提示、恢复副本、导入回执、身份关系保护和下载请求语义保持不变；下载请求不代表文件已保存。验证范围见[设置 JSON 传输本地化检查](docs/settings-transfer-localization-validation.md)。
+扩展界面支持简体中文和英文（`_locales/`），跟随浏览器语言，默认回退英文；西班牙语目前只有文档翻译。新生成的默认分类和欢迎语会本地化，已保存或导入的内容不会被翻译。
 
 <a id="development"></a>
 
-## 本地开发与检查
+## 开发
 
-项目使用 Manifest V3、原生 JavaScript 和 CSS，没有依赖安装或打包步骤。安装 Node.js 后，在仓库根目录运行：
+原生 JavaScript + CSS，Manifest V3，无依赖、无构建步骤。
 
 ```bash
-# 运行全部回归测试
+# 回归测试
 node --test tests/*.test.js
 
-# 检查 JavaScript 语法
-for file in *.js shared/*.js tests/*.js tests/helpers/*.js assets/*.js; do
-  node --check "$file" || exit 1
-done
+# JavaScript 语法检查
+for file in *.js shared/*.js tests/*.js tests/helpers/*.js assets/*.js; do node --check "$file" || exit 1; done
 
-# 校验扩展清单和语言资源 JSON
-node -e 'const fs = require("node:fs"); for (const file of ["manifest.json", ...fs.readdirSync("_locales").map(locale => "_locales/" + locale + "/messages.json")]) JSON.parse(fs.readFileSync(file, "utf8")); console.log("JSON OK");'
+# manifest 与语言资源 JSON 校验
+node -e 'const fs=require("node:fs");for(const f of ["manifest.json",...fs.readdirSync("_locales").map(l=>"_locales/"+l+"/messages.json")])JSON.parse(fs.readFileSync(f,"utf8"));console.log("JSON OK")'
 
 git diff --check
 ```
 
-这些检查覆盖逻辑回归、JavaScript 语法和 JSON 格式，不能代替真实浏览器验证。发布前还应加载扩展，检查中英文界面、键盘操作、拖拽、跨标签页编辑、导入恢复及可选联网流程。更多发布事项见[发布检查清单](docs/release-checklist.md)。
+自动检查替代不了真实浏览器验证，发布前请按[发布检查清单](docs/release-checklist.md)实际操作一遍。
 
-### 生成并验证扩展 ZIP
+### 打包 ZIP
 
-加载已解压的开发版无需构建。要离线生成仅包含运行文件的 ZIP，请安装 Python 3.10+（仅使用标准库），在仓库根目录运行：
+需要 Python 3.10+（只用标准库）：
 
 ```bash
 python3 tools/package_extension.py --output dist/local-itab-current.zip
@@ -602,52 +248,29 @@ python3 tools/package_extension.py --verify dist/local-itab-current.zip
 python3 -m unittest discover -s tests -p '*_test.py'
 ```
 
-上面的命令显式使用已被 Git 忽略的 `dist/local-itab-current.zip`。若省略 `--output`，文件名会自动使用 `manifest.json` 中的版本号（`dist/local-itab-<版本>.zip`），不会覆盖已有文件。可使用 `--output /path/to/new-package.zip` 指定新的输出路径；仓库内的输出必须位于 `dist/`。历史 `release/*.zip` 保持不变，不是当前打包的输入。
+不加 `--output` 时生成 `dist/local-itab-<版本>.zip`，不会覆盖已有文件。只打包工具中 `RUNTIME_FILES` 列出的运行文件，新增依赖需同步更新该清单。输出可复现（固定时间戳、排序路径）。`--verify` 通过只代表打包正确，不代表浏览器测试通过。
 
-显式运行文件清单包含共享模块、两种界面语言资源和实际使用的图标。清单文件缺失，或 HTML 的本地 script/link/image、CSS 的 `url()`/`@import`、manifest 的入口/图标引用缺失时，检查会失败。新增依赖需更新工具中的 `RUNTIME_FILES`；JavaScript 动态生成的路径和动态导入仍需人工检查。测试、文档、截图、工具、未列入清单的文件及旧压缩包均不打包。ZIP 使用排序路径、固定时间戳及不压缩的原始字节，确保相同输入可复现。
+### 提交与发布
 
-命令输出源 Git 提交及工作区状态（下载的源码可能没有提交信息）、文件数量和 ZIP 的 SHA256。`--verify` 将 ZIP 与当前源码字节及规范化 ZIP 元数据比较，因此其他提交生成的包可能无法通过。通过仅代表打包验证，不代表浏览器测试通过或已批准发布。上传前，请把新 ZIP 解压到独立目录，在 Chrome 中加载该目录并完成[发布检查](docs/release-checklist.md)。打包不会修改 manifest 版本，也不会发布扩展。
+- 每个功能或修复单独提交并推送到 `master`，普通提交不改 `manifest.json` 版本。
+- 每 2～3 个功能提交后，用一个独立的发布提交将补丁版本加一，并编写 `docs/releases/<版本>.md`（中文说明 + 英文摘要）。
+- CI 对每次 push 运行完整测试；只有发布提交会生成 tag、Release 和运行 ZIP。Chrome 商店按 UTC+08 每天最多提交一个版本，需手动提交。
 
-**提交与发布约定：** 每项功能或修复整理成一个完整提交，测试后及时独立推送到 `master`，普通开发提交保持 `manifest.json` 版本不变。每累计 2～3 个功能提交，再用独立的发布提交将补丁版本加一，并编写整批更新说明；文档维护与发布提交本身不机械计为功能。GitHub Actions 对每次公开仓库的 `master` push 完整测试并校验运行包，普通提交跳过发布；只有明确加版本的发布提交才按准确源码生成对应 tag、Release、精简运行 ZIP 和校验文件。新版本须相对最近祖先正式 Release 补丁加一，前一版未发布完成时先恢复再重跑；同一版本指向其他提交时拒绝发布，已发布文件不覆盖。测试包文件名的短源码哈希只用于追溯，不是扩展版本号。`master` 和 GitHub Releases 可以领先于商店审核版本；Chrome 商店仍按 UTC+08 自然日每天至多提交一个合并版本，仅在有新的已测试变更且没有版本正在审核时提交，否则跳过。CI 不自动追加版本提交，也不提交 Chrome 商店；此约定不保证每日上架或审核完成时间。每个版本同时在 `docs/releases/<版本>.md` 记录真实的新增、修复、注意事项及简短英文摘要，Release 先展示改动、最后展示安装方法。见 [GitHub 发布流程与恢复说明](docs/github-releases.md)。
+详见 [GitHub 发布流程与恢复说明](docs/github-releases.md)。
 
 ### 代码结构
 
-- `newtab.html` / `newtab.css` / `newtab.js`：新标签页界面与交互。
-- `options.html` / `options.css` / `options.js`：设置与数据管理。
-- `storage.js`：本地存储、数据校验、导入导出和 Chrome Sync。
-- `drive-backup.js`：Google Drive 快照备份。
-- `favicon-cache.js`：网站图标缓存。
-- `shared/`：搜索模板、对话框等共享逻辑。
-- `_locales/`：界面翻译；`assets/`：图标与截图；`tests/`：本地回归测试。
-
-### 版本与更新
-
-「设置 → 隐私 → 版本与更新」显示当前版本，默认仅手动检查 GitHub 最新已发布版本。可选择使用新标签页时每天最多检查一次，支持轻提示和忽略单个版本；不会自动安装或重新加载。详见[版本检查、隐私与安装说明](docs/version-updates.md)。
-
-更新前可在该区直接定位到设置导出和倒计时导出所在的设置页内区块；入口只移动焦点和滚动，不保存草稿或下载文件。待办与便笺的独立导出仍在新标签页卡片中，区块内列出准确路径。已保存的专注偏好可通过完整本地备份迁移；计时会话无法迁移。
+| 路径 | 内容 |
+| --- | --- |
+| `newtab.html/.css/.js` | 新标签页 |
+| `options.html/.css/.js` | 设置与数据管理 |
+| `collections.*`、`ai-context.js` | AI 收藏与资料问答 |
+| `storage.js` | 存储、校验、导入导出、Chrome Sync |
+| `drive-backup.js` | Google Drive 快照 |
+| `favicon-cache.js` | 网站图标缓存 |
+| `shared/` | 共享模块 |
+| `_locales/` · `tests/` · `tools/` · `docs/` | 翻译 · 测试 · 打包工具 · 文档 |
 
 ## 许可
 
 原有项目文档将许可证标为 MIT；仓库目前尚未包含独立的 `LICENSE` 文件。
-
-**审核式提示词优化：**选择已保存提示词，核对发送给模型的模板原文与优化要求，比较建议后明确接受为新版本。不发送变量填写值，保留原始历史，并校验变量占位符及其数量。[使用说明](docs/ai-prompt-refinement.md)
-
-还可在接受前试运行原模板与未保存提案：一次填写同一组临时变量，核对发送到同一模型的两条完整请求。答案仅临时显示，是否接受提案仍需另行决定。
-
-### 用同一份完整提示词对比模型
-
-提示词库的“对比模型”支持选择一至两个已保存的连接，逐一核对端点、模型及同一份完整提示词，再明确发送。各目标使用独立的临时密钥和权限操作，发送前显示最多请求数及分别收费提示。结果并排展示，可独立停止并逐份明确保存；不会自动调用或重试。详见[对比工作流与验证边界](docs/ai-model-comparison.md)。
-
-### 核验此前的 AI 回答保存
-
-如果保存已写入但回读失败，回答面板会保留原操作、标题及快照选项。点击“核验此前保存”只读取原操作回执，不重发模型请求、不写入或重存回答，也不请求新权限。只有原操作摘要与当前集合状态证据均有效时才解除锁定。确认的是历史保存成功，不保证回答当前仍在：它可能已被修改、移除或恢复。备份替换、回收恢复、回执过期或无法读取时可能无法核验；没有有效证据会继续保留原操作及锁定，不猜测成功。
-
-### 从收藏继续上下文问答
-
-当前未归档收藏的详情可点击「以此摘录继续提问」，在收藏页内打开同一个上下文问答面板。入口仅传递收藏 ID、记录版本和正文版本；面板重新读取并显示确切正文、来源标注及版本，点击「用于本次问题」时再次核验。过期、归档、读取失败或未完成的写入均不交接；不会把历史问题/来源快照或批注当作当前正文。原始 CRLF/CR 换行保留到完整请求审阅，实际编辑后使用编辑文本，「恢复原摘录」可恢复原始正文。
-
-来源预览失效时，可直接点击旁边的「加载最新已保存来源」。成功后下方的已保存来源均不选中，需重新选择并审阅；上方旧预览不会被替换或恢复使用。问题、手动摘录及先前回答均保留，有旧勾选或编辑时会先确认，取消或读取失败保持原样。[恢复入口与验证范围](docs/ai-context-source-recovery.md)。
-
-打开、审阅和选入均不发送、复制或保存；既有 prompt 模板仍可显式复用，之后仍须审阅完整问题。已有未保存问答需确认后才能替换，取消原样保留；等待期间的新编辑也不会丢失。此入口仅接入已完成初始化的工作区，不会从收藏页自动开始或恢复迁移；若提示工作区未就绪，先正常打开新标签页完成原有设置或恢复，再返回重试。保存回答或添加任务仍使用原有确认步骤和工作区校验。
-
-配置导入遇到不确定的保存结果时，会通过本地记录核验原操作后再重试。旧版扩展可能拒绝打开包含此记录的工作区，请勿直接降级该配置。[导入中断保护与恢复范围](docs/settings-save-safety.md#导入中断后的保护)。
