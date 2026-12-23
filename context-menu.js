@@ -14,6 +14,7 @@
         state.session = null;
         const ownedFocus = session.menu.contains(document.activeElement);
         session.menu.remove();
+        session.ownRoot?.remove();
         if (session.trigger?.getAttribute('aria-controls') === session.menu.id) {
             session.trigger.setAttribute('aria-expanded', 'false');
             session.trigger.removeAttribute('aria-controls');
@@ -155,10 +156,26 @@
     function buildMenu(session) {
         const { menu, payload } = session;
         const component = window.shortcutsComponentInstance;
-        if (payload.type === 'site') {
+        if (payload.type === 'custom') {
+            menu.setAttribute('aria-label', session.trigger?.getAttribute('aria-label') || payload.label);
+            for (const item of payload.items) {
+                if (item) createItem(session, item.key, item.fallback, item.action, { disabled: Boolean(item.disabled) });
+                else separator(menu);
+            }
+        } else if (payload.type === 'site') {
             menu.setAttribute('aria-label', session.trigger?.getAttribute('aria-label') || translate('contextShortcutActions', 'Shortcut actions'));
-            createItem(session, 'openInNewTab', 'Open in new tab', 'open');
-            createItem(session, 'edit', 'Edit', 'edit');
+            const link = component?.links[payload.index];
+            if (window.LocalItabGroups?.isGroup(link)) {
+                createItem(session, 'shortcutGroupOpen', 'Open group', 'open');
+                createItem(session, 'shortcutGroupOpenAll', 'Open all sites', 'open_group', { disabled: !link.group.length });
+                createItem(session, 'shortcutGroupEdit', 'Edit group', 'edit');
+                createItem(session, 'shortcutGroupUngroup', 'Ungroup', 'ungroup', {
+                    disabled: !link.group.length || !component.canChangeShortcutStructure?.()
+                });
+            } else {
+                createItem(session, 'openInNewTab', 'Open in new tab', 'open');
+                createItem(session, 'edit', 'Edit', 'edit');
+            }
             createItem(session, 'remove', 'Delete', 'delete');
             separator(menu);
             createItem(session, 'shortcutMoveEarlier', 'Move earlier', 'move_earlier', {
@@ -218,7 +235,7 @@
 
     // Both the visible menu button and right-click use one session/activation
     // path, including the same stale-record checks and mutation callbacks.
-    function showMenu(target, payload, origin, pointer = null) {
+    function showMenu(target, payload, origin, pointer = null, owner = null) {
         closeMenu();
         const menu = document.createElement('div');
         menu.className = 'context-menu';
@@ -226,7 +243,8 @@
         menu.setAttribute('role', 'menu');
         const trigger = origin?.dataset?.action === 'more' ? origin : null;
         menu.id = `shortcut-action-menu-${++state.nextId}`;
-        const session = { menu, payload, origin, trigger, items: [], isValid: snapshotTarget(target, payload), onAction: state.onAction };
+        const session = { menu, payload, origin, trigger, items: [], ownRoot: null,
+            isValid: owner ? owner.isValid : snapshotTarget(target, payload), onAction: owner ? owner.onAction : state.onAction };
         state.session = session;
         if (trigger) {
             trigger.setAttribute('aria-controls', menu.id);
@@ -234,7 +252,14 @@
             menu.setAttribute('aria-label', trigger.getAttribute('aria-label'));
         }
         buildMenu(session);
-        state.root.appendChild(menu);
+        if (owner) {
+            // An open dialog makes everything outside it inert, so its menu
+            // has to live inside that dialog.
+            session.ownRoot = document.createElement('div');
+            session.ownRoot.className = 'context-menu-root';
+            session.ownRoot.appendChild(menu);
+            owner.host.appendChild(session.ownRoot);
+        } else state.root.appendChild(menu);
         const rect = menu.getBoundingClientRect();
         const anchor = origin?.getBoundingClientRect();
         const keyboard = !pointer || (!pointer.clientX && !pointer.clientY);
@@ -253,6 +278,15 @@
         // A repeated activation of the owner does not replace its focused menu.
         if (state.session?.trigger === origin) return true;
         showMenu(target, { type: 'site', index }, origin);
+        return true;
+    }
+
+    // A menu owned by an open dialog. Same keyboard, dismissal and focus rules;
+    // `items` are { key, fallback, action, disabled } or null for a separator.
+    function openIn(host, origin, { label, items, onAction, isValid = () => true, pointer = null }) {
+        if (!state.root || !visible(host) || !visible(origin) || !host.contains(origin)) return false;
+        if (state.session?.trigger === origin) return true;
+        showMenu(null, { type: 'custom', label, items }, origin, pointer, { host, onAction, isValid });
         return true;
     }
 
@@ -291,5 +325,5 @@
         state.initialized = false;
     }
 
-    window.contextMenu = { init, destroy, openShortcut };
+    window.contextMenu = { init, destroy, openShortcut, openIn, close: () => closeMenu() };
 })();

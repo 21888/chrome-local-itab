@@ -75,6 +75,7 @@
         if (operation?.type === 'reorder') sourceIndices.splice(operation.to, 0, sourceIndices.splice(operation.from, 1)[0]);
         if (operation?.type === 'merge') sourceIndices.splice(operation.from, 1);
         if (operation?.type === 'extract') sourceIndices.splice(operation.to, 0, null);
+        if (operation?.type === 'ungroup') sourceIndices.splice(operation.index, 1, ...previousLinks[operation.index].group.map(() => null));
         if (sourceIndices.length !== links.length) invalid('Shortcut operation no longer matches its baseline.');
         const reserved = new Set([...links.map(link => link.layoutId).filter(Boolean), ...Object.keys(layout.positionsById || {})]);
         let changed = false;

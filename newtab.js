@@ -295,6 +295,12 @@ async function handleContextAction(action, payload) {
                 case 'delete':
                     comp.confirmDelete(idx);
                     break;
+                case 'open_group':
+                    await comp.openGroupSites(comp.links[idx]);
+                    break;
+                case 'ungroup':
+                    await comp.ungroupShortcut(idx);
+                    break;
             }
         }
     } catch (e) {
@@ -302,7 +308,7 @@ async function handleContextAction(action, payload) {
     }
 }
 
-// Own one category-opening batch per page, including its confirmation dialog.
+// Own one opening batch (category or group) per page, including its confirmation dialog.
 let categoryOpenOperation = null;
 
 function categoryOpenText(key, fallback, substitutions = []) {
@@ -312,29 +318,41 @@ function categoryOpenText(key, fallback, substitutions = []) {
     return fallback.replace(/\$(\d+)/g, (_, index) => substitutions[Number(index) - 1] ?? '');
 }
 
-// Open a confirmed snapshot of valid category URLs, with limited concurrency.
 async function openAllInCategory(categoryId) {
+    return openSitesTogether(() => {
+        const comp = window.shortcutsComponentInstance;
+        if (!comp) return null;
+        const all = !categoryId || categoryId === 'all';
+        const links = Array.isArray(comp.links) ? comp.links : [];
+        const name = (Array.isArray(comp.categories) ? comp.categories : []).find(category => category?.id === categoryId)?.name;
+        return {
+            sites: links.filter(link => all || (link?.category || 'work') === categoryId),
+            label: all ? categoryOpenText('allShortcuts', 'All shortcuts')
+                : typeof name === 'string' && name.trim() ? name.trim()
+                    : categoryOpenText('categoryOpenUnnamed', 'this category')
+        };
+    });
+}
+
+// Open a confirmed snapshot of valid URLs, with limited concurrency.
+// `collect` returns { sites, label } once this batch owns the page, or null.
+async function openSitesTogether(collect) {
     if (categoryOpenOperation) return;
     const operation = { stopped: false, timers: new Set() };
     categoryOpenOperation = operation;
     try {
-        const comp = window.shortcutsComponentInstance;
-        if (!comp) return;
-        const all = !categoryId || categoryId === 'all';
-        const links = Array.isArray(comp.links) ? comp.links : [];
+        const batch = collect();
+        if (!batch) return;
+        const { sites, label } = batch;
         // Capture normalized strings before asking. Later array edits cannot change
         // the destinations or count the user is about to approve.
-        const urls = links.filter(link => all || (link?.category || 'work') === categoryId).map(link => {
+        const urls = sites.map(link => {
             try {
                 return normalizeHttpUrl(link?.url);
             } catch (_) {
                 return '';
             }
         }).filter(Boolean);
-        const name = (Array.isArray(comp.categories) ? comp.categories : []).find(category => category?.id === categoryId)?.name;
-        const label = all ? categoryOpenText('allShortcuts', 'All shortcuts')
-            : typeof name === 'string' && name.trim() ? name.trim()
-                : categoryOpenText('categoryOpenUnnamed', 'this category');
         if (!urls.length) {
             showErrorMessage(categoryOpenText('categoryOpenNoUrls',
                 'No valid web addresses in “$1”. Check the saved addresses before trying again.', [label]));
@@ -4685,14 +4703,54 @@ class ShortcutsComponent {
     }
 
     // ---- Shortcut groups: drag to merge, drag out -------------------------
+    shortcutChangeBlocked() {
+        return Boolean(this._templatePreview || this._shortcutUndoPending || this._pendingDelete || this._shortcutOrderPending ||
+            this.layoutController?.modePending);
+    }
+
     // Same gates as a grid drag. Free layout keeps its own pointer drag.
     shortcutDragBlocked() {
-        return Boolean(this._templatePreview || this._shortcutUndoPending || this._pendingDelete || this._shortcutOrderPending ||
-            this.layoutController?.modePending || !this.layout.autoArrange);
+        return this.shortcutChangeBlocked() || !this.layout.autoArrange;
     }
 
     canChangeShortcutStructure() {
         return !this.shortcutDragBlocked() && !this._shortcutWritesPending && !this._isSaving;
+    }
+
+    // Changing what is inside one group adds or removes no tile, so it is also
+    // available in free layout.
+    canChangeGroupSites() {
+        return !this.shortcutChangeBlocked() && !this._shortcutWritesPending && !this._isSaving;
+    }
+
+    openGroupSites(link) {
+        return openSitesTogether(() => ({ sites: link.group, label: link.title }));
+    }
+
+    async removeGroupMember(groupIndex, memberIndex) {
+        const groups = window.LocalItabGroups;
+        if (!groups?.isGroup(this.links[groupIndex]) || !this.links[groupIndex].group[memberIndex] || !this.canChangeGroupSites()) return false;
+        const previous = this.links.map(link => ({ ...link }));
+        const next = previous.map(link => ({ ...link }));
+        next[groupIndex] = groups.extractMember(previous[groupIndex], memberIndex).group;
+        return this.commitShortcutStructure(next, previous, { type: 'edit', index: groupIndex }, slot => slot, groupIndex);
+    }
+
+    // Put every site of a group back on the grid, in the group's own slot.
+    async ungroupShortcut(index) {
+        const groups = window.LocalItabGroups, link = this.links[index];
+        if (!groups?.isGroup(link) || !link.group.length || !this.canChangeShortcutStructure()) return false;
+        if (await groups.confirmUngroup(link) !== 'ungroup') return false;
+        if (this.links[index] !== link || !this.canChangeShortcutStructure()) {
+            showErrorMessage(window.i18n?.t('contextTargetChanged') || 'This item changed. Reopen the action and try again.');
+            return false;
+        }
+        const previous = this.links.map(item => ({ ...item }));
+        const next = previous.map(item => ({ ...item }));
+        const records = groups.splitGroup(link);
+        next.splice(index, 1, ...records);
+        const remap = slot => slot > index ? slot + records.length - 1 : slot;
+        return this.commitShortcutStructure(next, previous, { type: 'ungroup', index }, remap, index);
     }
 
     // A site dragged out of an open group picker. Remember the exact record
@@ -5307,9 +5365,9 @@ class ShortcutsComponent {
         if (typeSlot && window.LocalItabGroups) {
             typeSlot.replaceChildren(window.LocalItabGroups.createTypeSwitch('site', () => {
                 // Carry a started site over as the group's first member.
-                const [title, url] = this.readShortcutDraft();
+                const [title, url, icon] = this.readShortcutDraft();
                 this.hideModal();
-                window.LocalItabGroups.openEditor(this, -1, url.trim() ? { members: [{ title: title.trim(), url: url.trim() }, null] } : null);
+                window.LocalItabGroups.openEditor(this, -1, url.trim() ? { members: [{ title: title.trim(), url: url.trim(), icon: icon.trim() }, null] } : null);
             }));
         }
 
@@ -6886,17 +6944,27 @@ class ShortcutsComponent {
      */
     async fetchFaviconAsDataUrl(pageUrl, onTitle, iconUrl = '') {
         const cache = window.faviconCache;
-        if (!cache?.fetchSiteInfo) return null;
-        const origins = cache.sitePermissionOrigins(pageUrl);
-        if (!origins) return null;
-        const iconOrigins = iconUrl ? cache.sitePermissionOrigins(iconUrl) || [] : [];
+        if (!cache?.fetchSiteInfo || !cache.sitePermissionOrigins(pageUrl)) return null;
         // One prompt covers the page and, if different, the pasted image's host.
-        const granted = await requestSiteOriginPermission([...new Set([...origins, ...iconOrigins])]);
+        const granted = await this.requestSiteAccess([pageUrl, iconUrl]);
         if (!granted) {
             const error = new Error('Site permission denied');
             error.code = 'SITE_PERMISSION_DENIED';
             throw error;
         }
+        return this.readSiteIcon(pageUrl, onTitle, iconUrl);
+    }
+
+    // One Chrome prompt for every listed address. Call it directly from the click.
+    requestSiteAccess(urls) {
+        const origins = [...new Set(urls.filter(Boolean).flatMap(url => window.faviconCache?.sitePermissionOrigins?.(url) || []))];
+        return origins.length ? requestSiteOriginPermission(origins) : Promise.resolve(false);
+    }
+
+    // Read an icon after access was granted. Never prompts.
+    async readSiteIcon(pageUrl, onTitle, iconUrl = '') {
+        const cache = window.faviconCache;
+        if (!cache?.fetchSiteInfo) return null;
         if (iconUrl) {
             const direct = await cache.fetchImageAsPng(iconUrl);
             if (direct) {

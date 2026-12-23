@@ -468,6 +468,7 @@ html:root[data-dashboard-template="clarity"] {
   .modal-overlay .modal-close:hover { background: var(--modern-hover); color: var(--template-text); transform: none; }
   .modal-overlay .modal .modal-form { gap: 16px; }
   .modal-overlay .modal .form-label { margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--template-muted); }
+  .modal-overlay .modal .shortcut-group-members-header .form-label { margin: 0; }
   .modal-overlay .modal .form-input,
   .modal-overlay .modal :is(input[type="text"], input[type="search"], input[type="url"], select, textarea) {
     min-height: 40px;
@@ -522,8 +523,7 @@ html:root[data-dashboard-template="clarity"] {
   .shortcut-group-member .shortcut-icon:has(img) { padding: calc(var(--shortcut-icon-size, 56px) * .18); box-sizing: border-box; }
   .shortcut-group-member .shortcut-icon[data-monogram]:not(:has(img)) { --monogram-ink: #fff; background: linear-gradient(160deg, hsl(var(--monogram-hue) 62% 58%), hsl(var(--monogram-hue) 58% 46%)) !important; }
   .shortcut-group-row-remove, .shortcut-group-add-row { border-radius: 10px; }
-  .shortcut-group-row-remove { width: 40px; height: 40px; }
-  .shortcut-group-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 40px; }
+  .shortcut-group-row-icon .shortcut-icon[data-monogram]:not(:has(img)) { --monogram-ink: #fff; border: 0; background: linear-gradient(160deg, hsl(var(--monogram-hue) 62% 58%), hsl(var(--monogram-hue) 58% 46%)) !important; }
 
   /* ---- Secondary dialogs (finder, organizer, workspaces, AI, customise) -- */
   :is(.finder-overlay, .organizer-overlay, .navigation-library-overlay, .spaces-overlay, .ai-context-overlay, .customize-overlay) {

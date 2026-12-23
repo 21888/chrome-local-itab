@@ -926,8 +926,12 @@ class StorageManager {
         else if (operation.type === 'extract' && validIndex(operation.index) && Number.isInteger(operation.to) && operation.to >= 0 && operation.to <= previous.length) sources.splice(operation.to, 0, null);
         // `transfer` moves a site between two groups: only `from` and `into` change.
         else if (operation.type === 'transfer' && validIndex(operation.from) && validIndex(operation.into) && operation.from !== operation.into) { /* Same records. */ }
+        // `ungroup` replaces the group at `index` with exactly its own sites, in order.
+        else if (operation.type === 'ungroup' && validIndex(operation.index) && previous[operation.index].group?.length) sources.splice(operation.index, 1, ...previous[operation.index].group.map(() => null));
         else LayoutIdentity.invalid('Invalid shortcut operation.');
         if (sources.length !== next.length) LayoutIdentity.invalid('Shortcut operation no longer matches its baseline.');
+        if (operation.type === 'ungroup' && previous[operation.index].group.some((member, offset) =>
+            ['title', 'url', 'icon'].some(field => next[operation.index + offset][field] !== member[field]))) LayoutIdentity.invalid('Ungrouping must keep every site in the group.');
         const edited = new Set(operation.type === 'edit' || operation.type === 'extract' ? [operation.index] :
             operation.type === 'merge' ? [operation.into] : operation.type === 'transfer' ? [operation.from, operation.into] : []);
         sources.forEach((source, index) => {

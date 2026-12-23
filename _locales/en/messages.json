@@ -8637,7 +8637,7 @@
     "message": "New group"
   },
   "shortcutGroupEmptyHint": {
-    "message": "This group is empty. Drag sites onto the group to add them."
+    "message": "This group is empty. Drag sites onto it, or add one here."
   },
   "shortcutGroupFull": {
     "message": "A group can hold at most 200 sites."
@@ -8704,6 +8704,66 @@
   },
   "shortcutGroupEmpty": {
     "message": "Add at least one site to this group."
+  },
+  "shortcutGroupOpenAll": {
+    "message": "Open all sites"
+  },
+  "shortcutGroupFilter": {
+    "message": "Search this group"
+  },
+  "shortcutGroupNoMatch": {
+    "message": "No matching sites in this group."
+  },
+  "shortcutGroupMoveOut": {
+    "message": "Move to the home page"
+  },
+  "shortcutGroupRemoveTitle": {
+    "message": "Delete this site?"
+  },
+  "shortcutGroupRemoveMessage": {
+    "message": "Delete “$1” from the group “$2”? This cannot be undone."
+  },
+  "shortcutGroupUngroup": {
+    "message": "Ungroup"
+  },
+  "shortcutGroupUngroupTitle": {
+    "message": "Ungroup these sites?"
+  },
+  "shortcutGroupUngroupMessage": {
+    "message": "Put all $1 sites in “$2” back on the home page and remove the group? No site is deleted."
+  },
+  "shortcutGroupFetchAll": {
+    "message": "Fetch all icons"
+  },
+  "shortcutGroupIconChange": {
+    "message": "Change icon"
+  },
+  "shortcutGroupMemberIcon": {
+    "message": "Emoji, text or image address"
+  },
+  "shortcutGroupIconReset": {
+    "message": "Use the letter icon"
+  },
+  "shortcutGroupIconsNone": {
+    "message": "Enter a site address first."
+  },
+  "shortcutGroupIconsFetching": {
+    "message": "Fetching icons…"
+  },
+  "shortcutGroupIconsDone": {
+    "message": "Icons fetched: $1."
+  },
+  "shortcutGroupIconsPartial": {
+    "message": "Icons fetched: $1. No icon found for: $2. Click its icon to choose one yourself."
+  },
+  "shortcutGroupSaveQueued": {
+    "message": "Saving as soon as the icons arrive. Press Save again to save now."
+  },
+  "shortcutGroupReorder": {
+    "message": "Drag to reorder, or press the up and down arrow keys"
+  },
+  "shortcutGroupMoved": {
+    "message": "Moved to position $1 of $2."
   },
   "shortcutTypeLabel": {
     "message": "Shortcut type"

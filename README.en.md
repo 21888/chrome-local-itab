@@ -120,7 +120,7 @@ Requires a Chrome with Manifest V3 and `navigator.locks`.
 - **Search and go**: Google, Bing, DuckDuckGo or a custom template (`%s` stands for the query); you can also type an address directly.
 - **Local calculator**: start the search box with `=`, e.g. `=(12+3)/2` → `7.5`. Handles scientific notation and `×÷−`, can copy and continue from a result, and keeps the last 5 results on the page; no network, nothing saved. Uses JavaScript floating point (`=0.1+0.2` gives `0.30000000000000004`), so not for exact financial math; no percentages, variables or unit conversion. [Flow](docs/calculator-native-flow-validation.md)
 - **Categorized shortcuts**: filter sites by category; grid (drag to reorder), free placement or snap-to-grid layouts. Every site has a **⋯** menu, and deletions can be undone. [Site menu and order](docs/shortcut-order.md) · [Undo delete](docs/shortcut-undo.md)
-- **Shortcut groups**: in the grid layout, drop one site on another to make a group; drag sites out of a group or into an existing one.
+- **Shortcut groups**: in the grid layout, drop one site on another to make a group; drag sites out of a group or into an existing one. Fetch icons for one site or the whole group, choose your own, and reorder sites; open every site at once or ungroup them.
 - **Auto-fetch icons**: reads the icon the site declares (LAN addresses too), with per-site permission.
 - **Discover sites**: 149 built-in sites in 18 categories; search, filter, review sources and add several at once. Browsing stays offline. [Site library](docs/navigation-library.md)
 - **Find saved sites**: search by title, address or category in the current or all workspaces. [Guide](docs/shortcut-finder.en.md)

@@ -8637,7 +8637,7 @@
     "message": "新建组"
   },
   "shortcutGroupEmptyHint": {
-    "message": "这个组是空的。把网站拖到组上即可加入。"
+    "message": "这个组是空的。把网站拖到组上，或在这里添加。"
   },
   "shortcutGroupFull": {
     "message": "一个组最多容纳 200 个网站。"
@@ -8704,6 +8704,66 @@
   },
   "shortcutGroupEmpty": {
     "message": "请至少添加一个网站。"
+  },
+  "shortcutGroupOpenAll": {
+    "message": "全部打开"
+  },
+  "shortcutGroupFilter": {
+    "message": "搜索组内网站"
+  },
+  "shortcutGroupNoMatch": {
+    "message": "组内没有匹配的网站。"
+  },
+  "shortcutGroupMoveOut": {
+    "message": "移到主页"
+  },
+  "shortcutGroupRemoveTitle": {
+    "message": "删除这个网站？"
+  },
+  "shortcutGroupRemoveMessage": {
+    "message": "从组“$2”中删除“$1”？此操作无法撤销。"
+  },
+  "shortcutGroupUngroup": {
+    "message": "解散组"
+  },
+  "shortcutGroupUngroupTitle": {
+    "message": "解散这个组？"
+  },
+  "shortcutGroupUngroupMessage": {
+    "message": "把“$2”里的 $1 个网站放回主页，并移除这个组？网站不会被删除。"
+  },
+  "shortcutGroupFetchAll": {
+    "message": "获取全部图标"
+  },
+  "shortcutGroupIconChange": {
+    "message": "更换图标"
+  },
+  "shortcutGroupMemberIcon": {
+    "message": "表情、文字或图片地址"
+  },
+  "shortcutGroupIconReset": {
+    "message": "恢复字母图标"
+  },
+  "shortcutGroupIconsNone": {
+    "message": "请先填写网址。"
+  },
+  "shortcutGroupIconsFetching": {
+    "message": "正在获取图标…"
+  },
+  "shortcutGroupIconsDone": {
+    "message": "已获取 $1 个图标。"
+  },
+  "shortcutGroupIconsPartial": {
+    "message": "已获取 $1 个图标。没有找到图标的网站：$2。可点击它的图标自行设置。"
+  },
+  "shortcutGroupSaveQueued": {
+    "message": "图标获取完成后会自动保存；再点一次“保存”可立即保存。"
+  },
+  "shortcutGroupReorder": {
+    "message": "拖动排序，或按上下方向键移动"
+  },
+  "shortcutGroupMoved": {
+    "message": "已移到第 $1 位，共 $2 个。"
   },
   "shortcutTypeLabel": {
     "message": "快捷方式类型"
