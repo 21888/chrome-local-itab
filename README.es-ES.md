@@ -107,9 +107,9 @@ Requiere un Chrome con Manifest V3 y `navigator.locks`.
 
 ### Actualizar una instalación descomprimida
 
-1. Guarda las ediciones de todas las páginas abiertas y descarga una [copia local completa](docs/complete-backup.es-ES.md).
-2. Descarga el ZIP de ejecución de una Release de GitHub y **descomprímelo sobre la carpeta que cargaste originalmente**. No quites la extensión ni cargues otra carpeta: una carpeta distinta puede implicar otra identidad de extensión y tus datos dejarían de estar accesibles.
-3. Pulsa **Volver a cargar** en Local iTab dentro de `chrome://extensions/` y actualiza las pestañas nuevas y la página de ajustes abiertas.
+1. Guarda las ediciones de todas las páginas abiertas y descarga una [copia local completa](docs/complete-backup.es-ES.md), seleccionando los módulos guardados que necesites. El JSON de ajustes y Drive excluyen los módulos personales. Las versiones antiguas sin copia completa requieren las exportaciones independientes disponibles y anotar las preferencias de concentración. Los borradores sin guardar y las sesiones no se migran. Exporta el bloc desde la pestaña que contiene el texto que quieras conservar, especialmente un borrador sin guardar o en conflicto.
+2. Descarga el ZIP de ejecución de una Release de GitHub, descomprímelo y sustituye los archivos **dentro de la misma carpeta permanente cargada originalmente**. No elimines la extensión ni cargues otra carpeta: una carpeta distinta puede implicar otra identidad de extensión y tus datos dejarían de estar accesibles.
+3. Pulsa **Volver a cargar** en Local iTab dentro de `chrome://extensions/` y actualiza las pestañas nuevas y la página de ajustes abiertas; después verifica la versión instalada y los datos existentes.
 
 **Settings → Privacy → Version & updates** comprueba en GitHub si hay versión nueva de forma manual (o como mucho una vez al día), pero nunca descarga ni instala nada. [Comprobación y pasos de actualización (inglés)](docs/version-updates.md)
 
@@ -126,7 +126,7 @@ Salvo que se indique otra cosa, las guías enlazadas están en inglés.
 - **Accesos directos por categorías**: filtra sitios por categoría; disposición en cuadrícula (arrastrar para ordenar), libre o con ajuste a la cuadrícula. Cada sitio tiene un menú **⋯** y las eliminaciones se pueden deshacer. [Menú y orden](docs/shortcut-order.md) · [Deshacer eliminación](docs/shortcut-undo.md)
 - **Grupos de accesos directos**: en la cuadrícula, suelta un sitio sobre otro para crear un grupo; saca sitios de un grupo o mételos en uno existente. Obtén el icono de un sitio o de todo el grupo, elige el tuyo y reordena los sitios; abre todos a la vez o deshaz el grupo.
 - **Obtener iconos automáticamente**: lee el icono que declara el sitio (también en direcciones de red local), con permiso por sitio.
-- **Discover sites**: 149 sitios integrados en 18 categorías; busca, filtra, revisa las fuentes y añade varios a la vez. La exploración no usa la red. [Biblioteca de sitios](docs/navigation-library.md)
+- **Discover sites**: 149 sitios integrados, 18 categorías y 218 etiquetas de uso; busca, filtra, revisa las fuentes y añade varios a la vez. La exploración no usa la red. [Biblioteca de sitios](docs/navigation-library.md)
 - **Buscar sitios guardados**: por título, dirección o categoría, en el espacio actual o en todos. [Guía](docs/shortcut-finder.en.md)
 - **Importar / exportar marcadores**: previsualiza y añade el HTML de marcadores de Chrome, Edge o Firefox; exporta tus sitios como HTML de marcadores. [Importar (español)](docs/bookmark-import.es-ES.md) · [Exportar](docs/bookmark-export.md)
 
@@ -203,7 +203,7 @@ Los datos se guardan sobre todo en `chrome.storage.local` y los iconos en caché
 Los borradores sin guardar y una sesión de concentración en curso no están en ninguna copia, y los datos locales y las exportaciones no están cifrados. Antes de desinstalar o borrar datos, sigue la [lista de migración](docs/migration.es-ES.md).
 
 - **Google Drive**: las instantáneas van a la carpeta oculta de la aplicación `appDataFolder` (ámbito `drive.appdata`), se organizan por nombre de equipo, se conservan las 20 más recientes por equipo y cada una admite hasta 25 MiB. Antes de restaurar se intenta guardar primero la configuración actual.
-- **Compatibilidad**: las copias con posiciones independientes usan el formato 2, y las versiones antiguas pueden descartar esos campos al importar. [Detalles](docs/layout-identities.md)
+- **Compatibilidad**: las copias con posiciones independientes usan el formato 2, y las versiones antiguas pueden descartar esos campos al importar. [Detalles](docs/layout-identities.md) La copia local completa usa schema 4 con colecciones de IA, schema 3 con prompts sin colecciones y schema 2 solo con módulos de espacios.
 - **Edición en varias pestañas**: solo se guardan los campos modificados; ante un conflicto se conserva tu borrador para revisarlo. [Protección al guardar](docs/settings-save-safety.md)
 
 ### Permisos de la extensión

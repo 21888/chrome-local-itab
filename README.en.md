@@ -105,9 +105,9 @@ Requires a Chrome with Manifest V3 and `navigator.locks`.
 
 ### Upgrading an unpacked install
 
-1. Save your edits in every open page and download a [complete local backup](docs/complete-backup.en.md).
-2. Download the runtime ZIP from a GitHub Release and **unzip it over the folder you originally loaded**. Do not remove the extension or load a new folder: a different folder can mean a different extension identity, and your data would no longer be reachable.
-3. Click **Reload** on Local iTab in `chrome://extensions/`, then refresh any open new tabs and the Settings page.
+1. Save your edits in every open page and download a [complete local backup](docs/complete-backup.en.md), selecting the saved modules you need. Ordinary settings JSON and Drive snapshots exclude personal modules. Older versions without complete backup require the available separate exports and manually noted Focus preferences. Unsaved drafts and timer sessions cannot be migrated. Export Scratchpad from the existing tab containing the text you want to keep, especially an unsaved or conflicted draft.
+2. Download the runtime ZIP from a GitHub Release, unzip it and replace the files **inside the same permanent folder originally loaded**. Do not remove the extension or load a new folder: a different folder can mean a different extension identity, and your data would no longer be reachable.
+3. Click **Reload** on Local iTab in `chrome://extensions/`, then refresh any open new tabs and the Settings page and verify the installed version and existing data.
 
 **Settings → Privacy → Version & updates** checks GitHub for a new version manually (or at most once a day), but never downloads or installs anything. [Update checks and upgrade steps](docs/version-updates.md)
 
@@ -122,7 +122,7 @@ Requires a Chrome with Manifest V3 and `navigator.locks`.
 - **Categorized shortcuts**: filter sites by category; grid (drag to reorder), free placement or snap-to-grid layouts. Every site has a **⋯** menu, and deletions can be undone. [Site menu and order](docs/shortcut-order.md) · [Undo delete](docs/shortcut-undo.md)
 - **Shortcut groups**: in the grid layout, drop one site on another to make a group; drag sites out of a group or into an existing one. Fetch icons for one site or the whole group, choose your own, and reorder sites; open every site at once or ungroup them.
 - **Auto-fetch icons**: reads the icon the site declares (LAN addresses too), with per-site permission.
-- **Discover sites**: 149 built-in sites in 18 categories; search, filter, review sources and add several at once. Browsing stays offline. [Site library](docs/navigation-library.md)
+- **Discover sites**: 149 built-in sites, 18 categories and 218 use tags; search, filter, review sources and add several at once. Browsing stays offline. [Site library](docs/navigation-library.md)
 - **Find saved sites**: search by title, address or category in the current or all workspaces. [Guide](docs/shortcut-finder.en.md)
 - **Bookmark import / export**: preview and append Chrome, Edge or Firefox bookmark HTML; export your sites as bookmark HTML. [Import](docs/bookmark-import.en.md) · [Export](docs/bookmark-export.md)
 
@@ -199,7 +199,7 @@ Data lives mainly in `chrome.storage.local`, with icons cached in IndexedDB. No 
 Unsaved drafts and a running focus session are in no backup, and local data and exports are not encrypted. Before uninstalling or clearing data, follow the [migration checklist](docs/migration.en.md).
 
 - **Google Drive**: snapshots go to Drive's hidden app folder `appDataFolder` (`drive.appdata` scope), are managed per computer name, keep the latest 20 per computer, and are limited to 25 MiB each. Before a restore, the current configuration is backed up first when possible.
-- **Compatibility**: backups with independent positions use format 2, and older versions may drop those fields on import. [Details](docs/layout-identities.md)
+- **Compatibility**: backups with independent positions use format 2, and older versions may drop those fields on import. [Details](docs/layout-identities.md) A complete local backup is schema 4 with AI collections, schema 3 with prompts but no collections, and schema 2 with workspace modules only.
 - **Editing in several tabs**: only changed fields are saved; on a conflict your draft is kept for review. [Save safety](docs/settings-save-safety.md)
 
 ### Extension permissions
